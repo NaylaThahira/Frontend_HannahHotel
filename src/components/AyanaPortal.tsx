@@ -10,12 +10,13 @@ import logoNavbar from '@/assets/logo/logo-navbar.svg'
 import { resolveImageUrl } from '@/lib/api'
 import { defaultBranches, type HotelBranch } from '@/lib/branches'
 import { useBranchTransition } from './BranchTransitionLoader'
-import PortalFooter from './PortalFooter'
+import PortalFooter, { type PortalFooterData } from './PortalFooter'
 
 interface AyanaPortalProps {
   title?: string
   heroImage?: string
   branches?: HotelBranch[]
+  footerContact?: PortalFooterData
 }
 
 const branchMeta: Record<
@@ -47,6 +48,7 @@ export default function AyanaPortal({
   title,
   heroImage,
   branches = defaultBranches,
+  footerContact,
 }: AyanaPortalProps) {
   const { triggerBranchIntro } = useBranchTransition()
 
@@ -261,8 +263,8 @@ export default function AyanaPortal({
         })}
       </section>
 
-      {/* 3. STATIC AYANA-STYLE PORTAL FOOTER */}
-      <PortalFooter />
+      {/* 3. COMPACT DATA-DRIVEN PORTAL FOOTER */}
+      <PortalFooter branches={orderedBranches} contact={footerContact} />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import PageIntro from '@/components/PageIntro'
 import FacilitiesPackagesTabs, { type FacilityItem, type PackageItem } from '@/components/FacilitiesPackagesTabs'
 import { SERVER_API_URL } from '@/lib/api'
 import { isValidBranch } from '@/lib/branches'
+import { parseCategoryCopyOverrides } from '@/lib/package-category-copy'
 
 async function getFacilities(location: string): Promise<FacilityItem[]> {
   try {
@@ -34,9 +35,12 @@ async function getPackages(location: string): Promise<PackageItem[]> {
 
 async function getSettings() {
   try {
-    const res = await fetch(`${SERVER_API_URL}/api/settings?keys=facilities_subtitle,facilities_subtitle_padang`, {
-      next: { revalidate: 300, tags: ['settings'] },
-    })
+    const res = await fetch(
+      `${SERVER_API_URL}/api/settings?keys=facilities_subtitle,facilities_subtitle_padang,package_category_copy_json,package_category_copy_padang_json`,
+      {
+        next: { revalidate: 300, tags: ['settings', 'packages'] },
+      }
+    )
     if (!res.ok) return {}
     return res.json()
   } catch (error) {
@@ -70,6 +74,9 @@ export default async function BranchFacilitiesPage({
   const facilitiesSubtitle =
     settings[branch === 'padang' ? 'facilities_subtitle_padang' : 'facilities_subtitle'] ||
     'Nikmati rangkaian fasilitas dan paket lengkap yang kami siapkan untuk mendukung kenyamanan, ketenangan, dan kebutuhan Anda selama menginap.'
+  const categoryCopyOverrides = parseCategoryCopyOverrides(
+    settings[branch === 'padang' ? 'package_category_copy_padang_json' : 'package_category_copy_json']
+  )
 
   return (
     <>
@@ -80,6 +87,7 @@ export default async function BranchFacilitiesPage({
         initialTab={initialTab}
         facilities={facilities}
         packages={packages}
+        categoryCopyOverrides={categoryCopyOverrides}
       />
     </>
   )

@@ -28,7 +28,6 @@ export default function FacilityManagementPage() {
     name: "",
     description: "",
     icon: "Check",
-    price: "",
     facilities: [] as { name: string; icon: string }[],
   });
   const [newItemName, setNewItemName] = useState("");
@@ -41,21 +40,11 @@ export default function FacilityManagementPage() {
     try {
       const res = await adminFetch(`${api}/api/facilities/manage`);
       const data = await res.json();
-      setFacilities(data);
+      setFacilities(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error(err);
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const fetchSettings = async () => {
-    try {
-      const res = await adminFetch(`${api}/api/settings?keys=${subtitleKey}`);
-      const data = await res.json();
-      if (data[subtitleKey]) setFacilitiesSubtitle(data[subtitleKey]);
-    } catch (err) {
-      console.error(err);
     }
   };
 
@@ -87,7 +76,7 @@ export default function FacilityManagementPage() {
       if (!res.ok) throw new Error();
       setAlertMessage("Subtitle halaman berhasil disimpan!");
       setTimeout(() => setAlertMessage(null), 3000);
-    } catch (err) {
+    } catch {
       setAlertMessage("Gagal menyimpan subtitle");
       setTimeout(() => setAlertMessage(null), 3000);
     } finally {
@@ -103,13 +92,15 @@ export default function FacilityManagementPage() {
         name: facility.name || "",
         description: facility.description || "",
         icon: facility.icon || "Check",
-        price: facility.price || "",
         facilities: (facility.facilities || []).map((item: any) => typeof item === 'string' ? { name: item, icon: 'Check' } : item),
       });
     } else {
-      setFormData({ location, name: "", description: "", icon: "Check", price: "", facilities: [] });
+      setFormData({ location, name: "", description: "", icon: "Check", facilities: [] });
     }
-    setNewItemName(""); setNewItemIcon("Check"); setSelectedFile(null); setPreviewUrl(null);
+    setNewItemName("");
+    setNewItemIcon("Check");
+    setSelectedFile(null);
+    setPreviewUrl(null);
     setIsModalOpen(true);
   };
 
@@ -122,16 +113,20 @@ export default function FacilityManagementPage() {
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     try {
-      const url = editingFacility 
+      const url = editingFacility
         ? `${api}/api/facilities/${editingFacility.id}`
         : `${api}/api/facilities`;
-        
+
       const method = editingFacility ? "PUT" : "POST";
 
       const data = new FormData();
-      data.append("location", location); data.append("name", formData.name); data.append("description", formData.description); data.append("icon", formData.icon); data.append("price", formData.price); data.append("facilities", JSON.stringify(formData.facilities));
+      data.append("location", location);
+      data.append("name", formData.name);
+      data.append("description", formData.description);
+      data.append("icon", formData.icon);
+      data.append("facilities", JSON.stringify(formData.facilities));
       if (selectedFile) data.append("image", selectedFile);
       const res = await adminFetch(url, { method, body: data });
 
@@ -198,9 +193,9 @@ export default function FacilityManagementPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Manajemen Fasilitas {location === 'padang' ? 'Padang' : 'Painan'}</h2>
-          <p className="text-sm text-gray-500">Kelola daftar fasilitas hotel yang ditampilkan di halaman publik.</p>
+          <p className="text-sm text-gray-500">Kelola daftar fasilitas umum hotel yang ditampilkan di halaman publik.</p>
         </div>
-        <button 
+        <button
           onClick={() => openModal()}
           className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary/90 transition-colors"
         >
@@ -214,14 +209,14 @@ export default function FacilityManagementPage() {
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700">Penjelasan Singkat (Subtitle)</label>
           <div className="flex flex-col sm:flex-row gap-4">
-            <textarea 
+            <textarea
               rows={2}
               value={facilitiesSubtitle}
               onChange={(e) => setFacilitiesSubtitle(e.target.value)}
               className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               placeholder="Berbagai fasilitas kelas satu yang kami siapkan..."
             />
-            <button 
+            <button
               onClick={handleSaveSettings}
               disabled={isSavingSettings}
               className="shrink-0 h-fit rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
@@ -241,7 +236,6 @@ export default function FacilityManagementPage() {
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gambar</th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Fasilitas</th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deskripsi</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harga</th>
                 <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
               </tr>
             </thead>
@@ -251,26 +245,27 @@ export default function FacilityManagementPage() {
                 return (
                 <tr key={fac.id} className="hover:bg-gray-50">
                   <td className="whitespace-nowrap px-6 py-4">
-                    <div className="relative flex h-14 w-20 items-center justify-center overflow-hidden rounded-md bg-[#e8f5ee] text-[#1e6b3e]">{fac.imageUrl ? <Image src={resolveImageUrl(fac.imageUrl)} alt={fac.name} fill sizes="80px" className="object-cover" /> : <IconComp size={24} />}</div>
+                    <div className="relative flex h-14 w-20 items-center justify-center overflow-hidden rounded-md bg-[#e8f5ee] text-[#1e6b3e]">
+                      {fac.imageUrl ? <Image src={resolveImageUrl(fac.imageUrl)} alt={fac.name} fill sizes="80px" className="object-cover" /> : <IconComp size={24} />}
+                    </div>
                   </td>
                   <td className="whitespace-nowrap px-6 py-4">
                     <div className="text-sm font-medium text-gray-900">{fac.name}</div>
                   </td>
                   <td className="px-6 py-4">
-                    <div className="text-sm text-gray-500 max-w-xs truncate" title={fac.description}>{fac.description}</div>
+                    <div className="text-sm text-gray-500 max-w-md truncate" title={fac.description}>{fac.description}</div>
                     <div className="mt-1 text-xs text-gray-400">{(fac.facilities || []).length} detail fasilitas</div>
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{fac.price || '-'}</td>
                   <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
                     <div className="flex justify-end gap-3">
-                      <button 
+                      <button
                         onClick={() => openModal(fac)}
                         className="text-orange hover:text-orange-ink transition-colors"
                         title="Edit"
                       >
                         <Edit2 size={18} />
                       </button>
-                      <button 
+                      <button
                         onClick={() => handleDelete(fac.id)}
                         className="text-red-500 hover:text-red-700 transition-colors"
                         title="Hapus"
@@ -281,6 +276,13 @@ export default function FacilityManagementPage() {
                   </td>
                 </tr>
               )})}
+              {facilities.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center text-sm text-gray-500">
+                    Belum ada data fasilitas.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -298,33 +300,68 @@ export default function FacilityManagementPage() {
                 <X size={20} />
               </button>
             </div>
-            
+
             <form className="p-6 space-y-5 overflow-y-auto flex-1" onSubmit={handleFormSubmit}>
               <BranchLocationField value={formData.location} ownLocation={location} onChange={value => setFormData({ ...formData, location: value })} />
-              <div className="space-y-2"><label className="block text-sm font-medium text-gray-700">Ikon Fasilitas</label><IconPicker value={formData.icon} onChange={(icon) => setFormData({...formData, icon})} /></div>
               <div className="grid gap-5 sm:grid-cols-2">
-                <div className="space-y-2"><label className="block text-sm font-medium text-gray-700">Harga</label><input type="text" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" placeholder="Contoh: Rp50.000 / jam" /></div>
-                <div className="space-y-2"><label className="block text-sm font-medium text-gray-700">Foto Fasilitas</label><label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"><Upload size={18} /> Unggah gambar<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const file = e.target.files?.[0] || null; setSelectedFile(file); if (file) { if (previewUrl) URL.revokeObjectURL(previewUrl); setPreviewUrl(URL.createObjectURL(file)); } }} /></label></div>
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">Ikon Fasilitas</label>
+                  <IconPicker value={formData.icon} onChange={(icon) => setFormData({...formData, icon})} />
+                </div>
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">Foto Fasilitas</label>
+                  <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50">
+                    <Upload size={18} />
+                    {selectedFile ? selectedFile.name : 'Unggah gambar'}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const file = e.target.files?.[0] || null; setSelectedFile(file); if (file) { if (previewUrl) URL.revokeObjectURL(previewUrl); setPreviewUrl(URL.createObjectURL(file)); } }} />
+                  </label>
+                </div>
               </div>
-              {(previewUrl || editingFacility?.imageUrl) && <div className="relative h-36 w-56 overflow-hidden rounded-md border"><Image src={previewUrl || resolveImageUrl(editingFacility.imageUrl)} alt="Pratinjau fasilitas" fill sizes="224px" className="object-cover" /></div>}
+              {(previewUrl || editingFacility?.imageUrl) && (
+                <div className="relative h-36 w-56 overflow-hidden rounded-md border">
+                  <Image src={previewUrl || resolveImageUrl(editingFacility.imageUrl)} alt="Pratinjau fasilitas" fill sizes="224px" className="object-cover" />
+                </div>
+              )}
 
-              <div className="space-y-2"><label className="block text-sm font-medium text-gray-700">Detail Fasilitas</label><div className="flex gap-2"><div className="w-40"><IconPicker value={newItemIcon} onChange={setNewItemIcon} /></div><input type="text" value={newItemName} onChange={(e) => setNewItemName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addDetail(); } }} className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm" placeholder="Contoh: WiFi gratis" /><button type="button" onClick={addDetail} className="rounded-md border border-primary px-3 text-sm font-medium text-primary hover:bg-primary hover:text-white">Tambah</button></div>{formData.facilities.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{formData.facilities.map((item, index) => { const ItemIcon = getHotelIcon(item.icon); return <span key={`${item.name}-${index}`} className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1.5 text-xs"><ItemIcon size={14} />{item.name}<button type="button" onClick={() => setFormData({...formData, facilities: formData.facilities.filter((_, i) => i !== index)})} className="ml-1 text-red-500"><X size={14} /></button></span> })}</div>}</div>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">Detail Fasilitas</label>
+                <div className="flex gap-2">
+                  <div className="w-40"><IconPicker value={newItemIcon} onChange={setNewItemIcon} /></div>
+                  <input type="text" value={newItemName} onChange={(e) => setNewItemName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addDetail(); } }} className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm" placeholder="Contoh: WiFi gratis" />
+                  <button type="button" onClick={addDetail} className="rounded-md border border-primary px-3 text-sm font-medium text-primary hover:bg-primary hover:text-white">Tambah</button>
+                </div>
+                {formData.facilities.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {formData.facilities.map((item, index) => {
+                      const ItemIcon = getHotelIcon(item.icon);
+                      return (
+                        <span key={`${item.name}-${index}`} className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1.5 text-xs">
+                          <ItemIcon size={14} />{item.name}
+                          <button type="button" onClick={() => setFormData({...formData, facilities: formData.facilities.filter((_, i) => i !== index)})} className="ml-1 text-red-500">
+                            <X size={14} />
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">Nama Fasilitas</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                   required
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-mint focus:outline-none focus:ring-1 focus:ring-mint"
-                  placeholder="Contoh: Swimming Pool"
+                  placeholder="Contoh: Mushola Syari'ah"
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">Deskripsi</label>
-                <textarea 
+                <textarea
                   rows={4}
                   value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
@@ -335,15 +372,15 @@ export default function FacilityManagementPage() {
               </div>
 
               <div className="mt-6 flex items-center justify-end gap-3 border-t border-gray-100 pt-5">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={closeModal}
                   disabled={isLoading}
                   className="rounded-md px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50"
                 >
                   Batal
                 </button>
-                <button 
+                <button
                   type="submit"
                   disabled={isLoading}
                   className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
@@ -367,7 +404,7 @@ export default function FacilityManagementPage() {
             <p className="text-sm text-gray-500 mb-6">
               Apakah Anda yakin ingin menghapus fasilitas ini? Tindakan ini tidak dapat dibatalkan.
             </p>
-            
+
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
