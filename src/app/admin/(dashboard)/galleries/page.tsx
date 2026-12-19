@@ -85,29 +85,45 @@ export default function GalleryManagementPage() {
     }
   };
 
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+
   const handleDelete = async (id: number) => {
+    if (deletingId !== null) return;
     if (!confirm("Apakah Anda yakin ingin menghapus foto ini dari galeri?")) return;
-    
+    setDeletingId(id);
     try {
       const res = await adminFetch(`${api}/api/galleries/${id}`, {
         method: "DELETE"
       });
       if (!res.ok) throw new Error("Gagal menghapus foto");
       fetchGalleries();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setAlertMessage("Gagal menghapus foto");
       setTimeout(() => setAlertMessage(null), 3000);
+    } finally {
+      setDeletingId(null);
     }
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
-      alert("Harap pilih file gambar terlebih dahulu");
+      setAlertMessage("Harap pilih file gambar terlebih dahulu");
+      setTimeout(() => setAlertMessage(null), 3000);
       return;
     }
-    
+    if (selectedFile.size > 5 * 1024 * 1024) {
+      setAlertMessage("Ukuran gambar maksimal 5 MB");
+      setTimeout(() => setAlertMessage(null), 3000);
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(selectedFile.type)) {
+      setAlertMessage("Format gambar harus JPG, PNG, atau WEBP");
+      setTimeout(() => setAlertMessage(null), 3000);
+      return;
+    }
+
     setIsSaving(true);
     try {
       const data = new FormData();
@@ -121,15 +137,16 @@ export default function GalleryManagementPage() {
       });
 
       if (!res.ok) {
-        throw new Error("Gagal mengunggah foto");
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Gagal mengunggah foto");
       }
 
       setIsModalOpen(false);
       setFormData({ title: "" });
       setSelectedFile(null);
       fetchGalleries();
-    } catch (err: any) {
-      setAlertMessage(err.message || "Gagal mengunggah foto");
+    } catch (err: unknown) {
+      setAlertMessage(err instanceof Error ? err.message : "Gagal mengunggah foto");
       setTimeout(() => setAlertMessage(null), 3000);
     } finally {
       setIsSaving(false);

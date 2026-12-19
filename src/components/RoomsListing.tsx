@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import PageIntro from '@/components/PageIntro'
 import { SERVER_API_URL, resolveImageUrl } from '@/lib/api'
+import { getBranchBrandName } from '@/lib/branches'
 
 async function getRooms(location?: string) {
   try {
@@ -29,8 +30,19 @@ async function getSettings() {
   }
 }
 
+type RoomListingItem = {
+  id: number
+  name: string
+  location?: string
+  price?: string
+  description?: string
+  imageUrl?: string
+  note?: string
+  facilities?: Array<string | { name: string }>
+}
+
 export default async function RoomsListing({ location }: { location?: 'padang' | 'painan' }) {
-  const [rooms, settings] = await Promise.all([getRooms(location), getSettings()])
+  const [rooms, settings] = await Promise.all([getRooms(location) as Promise<RoomListingItem[]>, getSettings()])
   const roomsSubtitle =
     settings[location === 'padang' ? 'rooms_subtitle_padang' : 'rooms_subtitle'] ||
     "Temukan ruang istirahat yang dirancang untuk ketenangan Anda. Setiap kamar menghadirkan kenyamanan modern dalam suasana yang hangat dan sesuai prinsip Syari'ah."
@@ -39,13 +51,13 @@ export default async function RoomsListing({ location }: { location?: 'padang' |
     <>
       <PageIntro
         patterned
-        title={location ? `Kamar Hannah Hotel ${location === 'padang' ? 'Padang' : 'Painan'}` : 'Kamar Hannah Hotel'}
+        title={location ? `Kamar ${getBranchBrandName(location, 'short')}` : 'Kamar Hannah Group'}
         description={roomsSubtitle}
       />
       <section className="bg-cream px-5 py-20 sm:px-8">
         <div className="mx-auto max-w-6xl space-y-14">
           {(location ? [location] : ['padang', 'painan']).map((branch) => {
-            const branchRooms = rooms.filter((room: any) => room.location === branch)
+            const branchRooms = rooms.filter((room) => room.location === branch)
             return (
               <section key={branch} aria-label={`Kamar ${branch}`}>
                 {branchRooms.length === 0 && (
@@ -54,7 +66,7 @@ export default async function RoomsListing({ location }: { location?: 'padang' |
                   </p>
                 )}
                 <div className="grid gap-8 md:grid-cols-2">
-                  {branchRooms.map((room: any, index: number) => (
+                  {branchRooms.map((room, index) => (
                     <article
                       key={room.id}
                       className="group relative overflow-hidden rounded-lg border border-[#e5e2e1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
@@ -71,22 +83,27 @@ export default async function RoomsListing({ location }: { location?: 'padang' |
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-500">
-                            No Image
+                            Foto belum tersedia
                           </div>
                         )}
                       </div>
                       <div className="p-6 sm:p-7">
-                        <div>
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <h2 className="font-display text-3xl font-semibold text-primary">{room.name}</h2>
-                          {room.note && (
-                            <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-secondary/65">
-                              {room.note}
+                          {room.price && (
+                            <p className="text-base font-bold text-primary">
+                              {room.price} <span className="text-xs font-medium text-secondary">/ malam</span>
                             </p>
                           )}
                         </div>
+                        {room.note && (
+                          <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-secondary/70">
+                            {room.note}
+                          </p>
+                        )}
                         <p className="mt-3 line-clamp-2 leading-7 text-secondary">{room.description}</p>
                         <ul className="mt-5 flex flex-wrap gap-2" aria-label={`Fasilitas ${room.name}`}>
-                          {(room.facilities || []).map((amenity: any, i: number) => {
+                          {(room.facilities || []).map((amenity, i) => {
                             const name = typeof amenity === 'string' ? amenity : amenity.name
                             return (
                               <li

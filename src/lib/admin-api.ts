@@ -5,6 +5,12 @@ export async function adminFetch(input: RequestInfo | URL, init?: RequestInit) {
   const hasLocationInPath = /\/(padang|painan)\/api(\/|\?|$)/.test(urlStr);
   const isAuthEndpoint = /\/api\/auth\/(login|logout)(\/|\?|$)/.test(urlStr);
   const headers = new Headers(init?.headers);
+
+  // Always attach custom header on admin requests so multipart POSTs trigger CORS preflight (CSRF defense-in-depth)
+  if (!headers.has('X-Requested-With')) {
+    headers.set('X-Requested-With', 'XMLHttpRequest');
+  }
+
   if (
     !hasLocationInPath &&
     !isAuthEndpoint &&
@@ -24,6 +30,14 @@ export async function adminFetch(input: RequestInfo | URL, init?: RequestInit) {
     window.location.replace('/admin');
   }
   return response;
+}
+
+export async function parseJsonSafe<T = Record<string, unknown>>(res: Response): Promise<T | null> {
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
 }
 
 export function adminLocation(pathname: string | null) {

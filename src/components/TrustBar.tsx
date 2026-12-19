@@ -1,5 +1,5 @@
 const features = [
-  { icon: 'M3 10h18M7 15h.01M11 15h2', label: '100% Syari' },
+  { icon: 'M3 10h18M7 15h.01M11 15h2', label: "100% Syari'ah" },
   { icon: 'M6 19V5m12 14V5M6 8h12M6 16h12', label: 'Kamar Nyaman' },
   { icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-14v5l3 2', label: 'Layanan 24 Jam' },
   { icon: 'M4 19V9l8-6 8 6v10M9 21v-8h6v8', label: 'Lokasi Strategis' },

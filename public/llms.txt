@@ -1,0 +1,15 @@
+# Hannah Group — Akomodasi Syari'ah di Sumatera Barat
+
+Hannah Group mengelola dua properti akomodasi berprinsip Syari'ah di Sumatera Barat, Indonesia:
+1. **Hannah Guest House Syari'ah Padang** — Jl. Andalas No. 94, Andalas, Kec. Padang Timur, Kota Padang, Sumatera Barat 25171.
+2. **Hannah Hotel Syari'ah Painan** — Jl. Ilyas Yakub No. 24, Painan, Kabupaten Pesisir Selatan, Sumatera Barat.
+
+## Halaman Publik Utama
+- Portal Utama: `/`
+- Cabang Padang: `/padang`, `/padang/rooms`, `/padang/facilities`, `/padang/gallery`, `/padang/berita`, `/padang/sejarah`, `/padang/visi-misi`, `/padang/contact`
+- Cabang Painan: `/painan`, `/painan/rooms`, `/painan/facilities`, `/painan/gallery`, `/painan/berita`, `/painan/sejarah`, `/painan/visi-misi`, `/painan/contact`
+
+## Ringkasan Layanan & Kebijakan Inti
+- **Prinsip Syari'ah:** Menjaga ketenangan dan kepatuhan syari'ah; tamu pasangan suami-istri diwajibkan menunjukkan identitas/bukti nikah sah saat check-in.
+- **Reservasi:** Pengajuan reservasi kamar, ruang rapat, dan paket acara dilakukan langsung melalui resepsionis resmi via WhatsApp atau telepon masing-masing cabang (tidak ada transaksi kartu kredit langsung di website).
+- **Bahasa Utama:** Bahasa Indonesia (`id-ID`).

@@ -37,15 +37,14 @@ export default function ContactContent({
 
   const settings = location === 'padang' ? padang : painan
   const label = location === 'padang' ? 'Padang' : 'Painan'
-  const hotelName = settings.contact_hotel_name.toLowerCase().includes(label.toLowerCase())
-    ? settings.contact_hotel_name
-    : `${settings.contact_hotel_name} ${label}`
+  const brandName = location === 'padang' ? "Hannah Guest House Syari'ah" : `Hannah Hotel Syari'ah ${label}`
+  const hotelName = settings.contact_hotel_name.trim() || brandName
   const phone = settings.contact_phone.replace(/[^+\d]/g, '')
   const whatsappNumber =
     normalizeWhatsApp(settings.contact_phone) ||
     getBranchWhatsApp(location, location === 'padang' ? whatsappNumbers?.padang : whatsappNumbers?.painan)
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-    `Halo Hannah Hotel Syari'ah ${label}, saya ingin menanyakan informasi dan reservasi.`
+    `Halo ${brandName}, saya ingin menanyakan informasi dan reservasi.`
   )}`
 
   return (
@@ -166,7 +165,7 @@ export default function ContactContent({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-orange px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-105"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-orange px-5 py-2.5 text-sm font-semibold text-orange-ink transition hover:brightness-105"
                 >
                   Hubungi Sekarang
                 </a>

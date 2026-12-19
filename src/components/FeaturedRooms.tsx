@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { MapPin } from 'lucide-react'
-import { type HotelBranch } from '@/lib/branches'
+import { ArrowRight, MapPin } from 'lucide-react'
+import { getBranchBrandName, type HotelBranch } from '@/lib/branches'
 import { getHotelBranches } from '@/lib/branch-server'
 import { SERVER_API_URL, resolveImageUrl } from '@/lib/api'
 
@@ -18,6 +18,17 @@ async function getBranchRooms(location: 'padang' | 'painan') {
   }
 }
 
+type RoomCard = {
+  id: number
+  name: string
+  location?: string
+  price?: string
+  description?: string
+  imageUrl?: string
+  isFeatured?: boolean
+  note?: string
+}
+
 export default async function FeaturedRooms({
   branches: initialBranches,
   activeBranch,
@@ -25,23 +36,25 @@ export default async function FeaturedRooms({
 }: {
   branches?: HotelBranch[]
   activeBranch?: 'padang' | 'painan'
-  initialRooms?: any[]
+  initialRooms?: RoomCard[]
 }) {
   const branches = initialBranches ?? (await getHotelBranches())
 
   if (activeBranch) {
     const branchInfo = branches.find((b) => b.id === activeBranch)
-    const rooms = initialRooms ?? (await getBranchRooms(activeBranch))
-    const featuredOnly = rooms.filter((r: any) => r.isFeatured)
+    const rooms: RoomCard[] = initialRooms ?? (await getBranchRooms(activeBranch))
+    const featuredOnly = rooms.filter((r) => r.isFeatured)
     const featuredRooms = (featuredOnly.length > 0 ? featuredOnly : rooms).slice(0, 2)
     const branchLabel = activeBranch === 'padang' ? 'Padang' : 'Painan'
+    const brandFull = getBranchBrandName(activeBranch, 'full')
+    const brandShort = getBranchBrandName(activeBranch, 'short')
 
     return (
       <section id="rooms" className="scroll-mt-20 bg-cream px-5 py-20 sm:px-8 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <div className="text-center">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange">
-              Hannah Hotel Syari&apos;ah {branchLabel}
+              {brandFull}
             </p>
             <h2 className="mt-3 font-display text-4xl font-semibold text-primary sm:text-5xl">
               Pilihan Kamar {branchLabel}
@@ -54,7 +67,7 @@ export default async function FeaturedRooms({
             )}
             {branchInfo?.location && (
               <p className="mt-3 inline-flex items-center justify-center gap-2 text-sm font-semibold text-primary">
-                <MapPin size={16} className="shrink-0 text-orange" />
+                <MapPin size={16} className="shrink-0 text-orange" aria-hidden="true" />
                 <span>{branchInfo.location}</span>
               </p>
             )}
@@ -66,7 +79,7 @@ export default async function FeaturedRooms({
             </div>
           ) : (
             <div className="mt-12 grid gap-8 md:grid-cols-2">
-              {featuredRooms.map((room: any, index: number) => (
+              {featuredRooms.map((room, index) => (
                 <article
                   key={room.id}
                   className="group relative flex flex-col overflow-hidden rounded-lg border border-[#e5e2e1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
@@ -83,21 +96,26 @@ export default async function FeaturedRooms({
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-500">
-                        Hannah Hotel {branchLabel}
+                        {brandShort}
                       </div>
                     )}
                   </div>
                   <div className="flex flex-1 flex-col p-6 sm:p-7">
-                    <div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="font-display text-2xl font-semibold text-primary sm:text-3xl">
                         {room.name}
                       </h3>
-                      {room.note && (
-                        <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-secondary/65">
-                          {room.note}
+                      {room.price && (
+                        <p className="text-sm font-bold text-primary">
+                          {room.price} <span className="text-xs font-medium text-secondary">/ malam</span>
                         </p>
                       )}
                     </div>
+                    {room.note && (
+                      <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-secondary/70">
+                        {room.note}
+                      </p>
+                    )}
                     <p className="mt-3 line-clamp-2 leading-7 text-secondary">{room.description}</p>
                     <div className="flex-1" />
                     <Link
@@ -117,9 +135,10 @@ export default async function FeaturedRooms({
             <Link
               href={`/${activeBranch}/rooms`}
               prefetch={false}
-              className="inline-flex items-center justify-center rounded-sm bg-primary px-8 py-3.5 text-sm font-bold tracking-wide text-white shadow-sm transition hover:bg-[#003d1f]"
+              className="group inline-flex items-center gap-2 text-sm font-bold tracking-wide text-primary transition-colors hover:text-orange"
             >
-              Lihat Semua Kamar {branchLabel}
+              <span>Lihat Semua Kamar {branchLabel}</span>
+              <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -152,7 +171,7 @@ export default async function FeaturedRooms({
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-secondary">
-                    Hannah Hotel {branch.id === 'padang' ? 'Padang' : 'Painan'}
+                    {getBranchBrandName(branch.id, 'short')}
                   </div>
                 )}
               </div>

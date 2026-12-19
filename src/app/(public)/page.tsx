@@ -1,4 +1,4 @@
-import AyanaPortal from '@/components/AyanaPortal'
+import HannahPortal from '@/components/HannahPortal'
 import { SERVER_API_URL } from '@/lib/api'
 import { getHotelBranches } from '@/lib/branch-server'
 
@@ -42,7 +42,7 @@ export default async function HomePage() {
     ''
 
   return (
-    <AyanaPortal
+    <HannahPortal
       title={settings.home_hero_title}
       heroImage={settings.home_hero_image}
       branches={branches}

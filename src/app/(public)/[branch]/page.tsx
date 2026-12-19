@@ -3,12 +3,14 @@ import FeaturedRooms from '@/components/FeaturedRooms'
 import Gallery from '@/components/Gallery'
 import Hero from '@/components/Hero'
 import HomeFloatingActions from '@/components/HomeFloatingActions'
+import LatestNews from '@/components/LatestNews'
 import TrustBar from '@/components/TrustBar'
 import TouristAttractions from '@/components/TouristAttractions'
 import { defaultPainanAttractions, parseAttractions } from '@/lib/attractions'
 import { SERVER_API_URL } from '@/lib/api'
 import { getHotelBranches } from '@/lib/branch-server'
-import { isValidBranch } from '@/lib/branches'
+import { getBranchBrandName, isValidBranch } from '@/lib/branches'
+import type { NewsArticle } from '@/lib/news'
 
 const PAINAN_HOME_KEYS =
   'home_hero_title,home_hero_subtitle,home_hero_image,home_sections_order,home_whatsapp_number,home_review_url,tourist_attractions_json'
@@ -57,6 +59,20 @@ async function getHomeGalleries(branch: 'padang' | 'painan') {
   }
 }
 
+async function getHomeNews(branch: 'padang' | 'painan'): Promise<NewsArticle[]> {
+  try {
+    const res = await fetch(`${SERVER_API_URL}/api/news?location=${branch}&limit=4`, {
+      next: { revalidate: 300, tags: ['news', `news-${branch}`] },
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    return Array.isArray(data) ? data.slice(0, 4) : []
+  } catch (error) {
+    console.error(error)
+    return []
+  }
+}
+
 export default async function BranchHomePage({
   params,
 }: {
@@ -67,21 +83,23 @@ export default async function BranchHomePage({
     notFound()
   }
 
-  const [settings, branches, galleries, rooms] = await Promise.all([
+  const [settings, branches, galleries, rooms, news] = await Promise.all([
     getSettings(branch),
     getHotelBranches(),
     getHomeGalleries(branch),
     getBranchRooms(branch),
+    getHomeNews(branch),
   ])
 
   const branchInfo = branches.find((b) => b.id === branch)
   const branchLabel = branch === 'padang' ? 'Padang' : 'Painan'
   const isPadang = branch === 'padang'
+  const brandFull = getBranchBrandName(branch, 'full')
 
   const heroTitle =
     (isPadang ? settings.home_hero_title_padang : settings.home_hero_title) ||
     branchInfo?.title ||
-    `Hannah Hotel Syari'ah ${branchLabel}`
+    brandFull
 
   const heroSubtitle =
     (isPadang ? settings.home_hero_subtitle_padang : settings.home_hero_subtitle) ||
@@ -91,11 +109,16 @@ export default async function BranchHomePage({
   const heroImage =
     (isPadang ? settings.home_hero_image_padang : settings.home_hero_image) || branchInfo?.imageUrl
 
-  let sectionsOrder = ['hero', 'trustbar', 'rooms', 'attractions', 'gallery']
-  const rawOrder = isPadang ? settings.home_sections_order_padang || settings.home_sections_order : settings.home_sections_order
+  let sectionsOrder = ['hero', 'trustbar', 'rooms', 'attractions', 'gallery', 'news']
+  const rawOrder = isPadang
+    ? settings.home_sections_order_padang || settings.home_sections_order
+    : settings.home_sections_order
   if (rawOrder) {
     try {
-      sectionsOrder = JSON.parse(rawOrder)
+      const parsed = JSON.parse(rawOrder)
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        sectionsOrder = parsed.includes('news') ? parsed : [...parsed, 'news']
+      }
     } catch {}
   }
 
@@ -125,6 +148,8 @@ export default async function BranchHomePage({
         )
       case 'gallery':
         return <Gallery key="gallery" images={galleries} activeBranch={branch} />
+      case 'news':
+        return <LatestNews key="news" articles={news} branch={branch} />
       default:
         return null
     }

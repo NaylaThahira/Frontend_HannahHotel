@@ -13,8 +13,8 @@ export const contactDefaults = {
   contact_message_placeholder: 'Tuliskan pertanyaan atau kebutuhan Anda di sini...',
   contact_submit_label: 'Kirim Pesan',
   contact_address_label: 'Alamat',
-  contact_hotel_name: "Hannah Hotel Syari'ah",
-  contact_address: 'Jl. Sutan Syahrir No.25, Painan\nKec. IV Jurai, Kabupaten Pesisir Selatan\nSumatera Barat 25651',
+  contact_hotel_name: "Hannah Hotel Syari'ah Painan",
+  contact_address: 'Jl. Ilyas Yakub No.24, Painan, Pesisir Selatan',
   contact_info_label: 'Kontak',
   contact_info_title: 'Hubungi Langsung',
   contact_phone: '0811 6617 717',
@@ -46,7 +46,7 @@ export function getContactSettings(data: Record<string, unknown>, defaults: Cont
 
 export const padangContactDefaults: ContactSettings = {
   ...contactDefaults,
-  contact_hotel_name: "Hannah Hotel Syari'ah Padang",
+  contact_hotel_name: "Hannah Guest House Syari'ah",
   contact_address: '', contact_phone: '', contact_email: '',
   contact_map_latitude: '-0.9381099', contact_map_longitude: '100.3867207',
   contact_map_url: 'https://www.google.com/maps/place/Hannah+Guest+House+Syariah/@-0.9381099,100.3867207,793m/data=!3m2!1e3!4b1!4m9!3m8!1s0x2fd4b9c5113c0d27:0x6092b8a1f60a81ad!5m2!4m1!1i2!8m2!3d-0.9381099!4d100.3867207!16s%2Fg%2F11wjbcb_h_?entry=ttu',
@@ -56,8 +56,57 @@ export function contactSettingKey(key: keyof ContactSettings, location: string) 
   return location === 'padang' ? key.replace(/^contact_/, 'contact_padang_') : key;
 }
 
+function parseBranchInfoField(raw: unknown, field: 'title' | 'location'): string {
+  if (typeof raw !== 'string' || !raw.trim()) return '';
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return typeof parsed[field] === 'string' ? parsed[field].trim() : '';
+  } catch {
+    return '';
+  }
+}
+
 export function getBranchContactSettings(data: Record<string, unknown>, location: string): ContactSettings {
-  if (location === 'painan') return getContactSettings(data);
-  const mapped = Object.fromEntries(Object.keys(padangContactDefaults).map(key => [key, data[contactSettingKey(key as keyof ContactSettings, location)]]));
+  if (location === 'painan') {
+    const enriched: Record<string, unknown> = {
+      ...data,
+      contact_hotel_name:
+        (typeof data.contact_hotel_name === 'string' && data.contact_hotel_name.trim()) ||
+        parseBranchInfoField(data.branch_info_painan, 'title'),
+      contact_address:
+        (typeof data.contact_address === 'string' && data.contact_address.trim()) ||
+        parseBranchInfoField(data.branch_info_painan, 'location') ||
+        (typeof data.footer_address === 'string' ? data.footer_address.trim() : ''),
+      contact_phone:
+        (typeof data.contact_phone === 'string' && data.contact_phone.trim()) ||
+        (typeof data.footer_phone === 'string' ? data.footer_phone.trim() : ''),
+      contact_email:
+        (typeof data.contact_email === 'string' && data.contact_email.trim()) ||
+        (typeof data.footer_email === 'string' ? data.footer_email.trim() : ''),
+    };
+    return getContactSettings(enriched);
+  }
+  const mapped: Record<string, unknown> = Object.fromEntries(
+    Object.keys(padangContactDefaults).map((key) => [
+      key,
+      data[contactSettingKey(key as keyof ContactSettings, location)],
+    ])
+  );
+  if (typeof mapped.contact_hotel_name !== 'string' || !mapped.contact_hotel_name.trim()) {
+    mapped.contact_hotel_name = parseBranchInfoField(data.branch_info_padang, 'title');
+  }
+  if (typeof mapped.contact_address !== 'string' || !mapped.contact_address.trim()) {
+    mapped.contact_address =
+      parseBranchInfoField(data.branch_info_padang, 'location') ||
+      (typeof data.footer_address_padang === 'string' ? data.footer_address_padang.trim() : '');
+  }
+  if (typeof mapped.contact_phone !== 'string' || !mapped.contact_phone.trim()) {
+    mapped.contact_phone =
+      typeof data.footer_phone_padang === 'string' ? data.footer_phone_padang.trim() : '';
+  }
+  if (typeof mapped.contact_email !== 'string' || !mapped.contact_email.trim()) {
+    mapped.contact_email =
+      typeof data.footer_email_padang === 'string' ? data.footer_email_padang.trim() : '';
+  }
   return getContactSettings(mapped, padangContactDefaults);
 }

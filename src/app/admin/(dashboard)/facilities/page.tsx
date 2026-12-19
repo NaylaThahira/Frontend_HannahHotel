@@ -313,7 +313,30 @@ export default function FacilityManagementPage() {
                   <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50">
                     <Upload size={18} />
                     {selectedFile ? selectedFile.name : 'Unggah gambar'}
-                    <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const file = e.target.files?.[0] || null; setSelectedFile(file); if (file) { if (previewUrl) URL.revokeObjectURL(previewUrl); setPreviewUrl(URL.createObjectURL(file)); } }} />
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="sr-only"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] || null;
+                        if (previewUrl) URL.revokeObjectURL(previewUrl);
+                        if (!file) {
+                          setSelectedFile(null);
+                          setPreviewUrl(null);
+                          return;
+                        }
+                        if (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                          setAlertMessage('Gambar gagal: format harus JPG/PNG/WEBP maksimal 5 MB.');
+                          setTimeout(() => setAlertMessage(null), 3500);
+                          e.target.value = '';
+                          setSelectedFile(null);
+                          setPreviewUrl(null);
+                          return;
+                        }
+                        setSelectedFile(file);
+                        setPreviewUrl(URL.createObjectURL(file));
+                      }}
+                    />
                   </label>
                 </div>
               </div>

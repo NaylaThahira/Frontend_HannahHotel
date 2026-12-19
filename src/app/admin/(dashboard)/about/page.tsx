@@ -28,59 +28,57 @@ export default function AboutUsManagementPage() {
   
   const [visionSubtitle, setVisionSubtitle] = useState("");
   const [visionText, setVisionText] = useState("");
-  const [missions, setMissions] = useState<any[]>([]);
+  const [missions, setMissions] = useState<{ title: string; desc: string; icon: string }[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [alertMessage, setAlertMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
 
-  useEffect(() => {
-    fetchSettings();
-  }, [api, location]);
-
-  const fetchSettings = async () => {
-    setIsLoading(true);
-    try {
-      const keys = [
-        historySubtitleKey,
-        historyQuoteKey,
-        historyContentKey,
-        visionSubtitleKey,
-        visionTextKey,
-        missionsJsonKey,
-        'history_subtitle',
-        'history_quote',
-        'history_content',
-        'vision_subtitle',
-        'vision_text',
-        'missions_json',
-      ].join(',');
-      const res = await adminFetch(`${api}/api/settings?keys=${keys}`);
-      const data = await res.json();
-      
-      setHistorySubtitle(data[historySubtitleKey] ?? data.history_subtitle ?? "");
-      setHistoryQuote(data[historyQuoteKey] ?? data.history_quote ?? "");
-      setHistoryContent(data[historyContentKey] ?? data.history_content ?? "");
-      setVisionSubtitle(data[visionSubtitleKey] ?? data.vision_subtitle ?? "");
-      setVisionText(data[visionTextKey] ?? data.vision_text ?? "");
-      const rawMissions = data[missionsJsonKey] ?? data.missions_json;
-      if (rawMissions) {
-        try {
-          setMissions(JSON.parse(rawMissions));
-        } catch {}
-      }
-    } catch (err) {
-      console.error(err);
-      showAlert('error', 'Gagal memuat pengaturan awal');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const showAlert = (type: 'success' | 'error', text: string) => {
     setAlertMessage({ type, text });
     setTimeout(() => setAlertMessage(null), 3000);
   };
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      setIsLoading(true);
+      try {
+        const keys = [
+          historySubtitleKey,
+          historyQuoteKey,
+          historyContentKey,
+          visionSubtitleKey,
+          visionTextKey,
+          missionsJsonKey,
+        ].join(',');
+        const res = await adminFetch(`${api}/api/settings?keys=${keys}`);
+        const data = await res.json();
+
+        setHistorySubtitle(data[historySubtitleKey] ?? "");
+        setHistoryQuote(data[historyQuoteKey] ?? "");
+        setHistoryContent(data[historyContentKey] ?? "");
+        setVisionSubtitle(data[visionSubtitleKey] ?? "");
+        setVisionText(data[visionTextKey] ?? "");
+        const rawMissions = data[missionsJsonKey];
+        if (rawMissions) {
+          try {
+            const parsed = JSON.parse(rawMissions);
+            setMissions(Array.isArray(parsed) ? parsed : []);
+          } catch {
+            setMissions([]);
+          }
+        } else {
+          setMissions([]);
+        }
+      } catch (err) {
+        console.error(err);
+        showAlert('error', 'Gagal memuat pengaturan awal');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchSettings();
+  }, [api, location, historySubtitleKey, historyQuoteKey, historyContentKey, visionSubtitleKey, visionTextKey, missionsJsonKey]);
 
   const handleSaveSejarah = async () => {
     setIsSaving(true);
@@ -134,10 +132,8 @@ export default function AboutUsManagementPage() {
     setMissions([...missions, { title: '', desc: '', icon: 'Check' }]);
   };
 
-  const updateMission = (index: number, field: string, value: string) => {
-    const newMissions = [...missions];
-    newMissions[index][field] = value;
-    setMissions(newMissions);
+  const updateMission = (index: number, field: 'title' | 'desc' | 'icon', value: string) => {
+    setMissions((prev) => prev.map((m, i) => (i === index ? { ...m, [field]: value } : m)));
   };
 
   const removeMission = (index: number) => {
@@ -148,7 +144,7 @@ export default function AboutUsManagementPage() {
     <div className="space-y-8 relative w-full">
       {/* Toast Alert */}
       {alertMessage && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-top-4 duration-300">
+        <div role="status" aria-live="polite" className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-top-4 duration-300">
           <div className={`flex items-center gap-3 rounded-xl px-5 py-3.5 text-white shadow-lg ${alertMessage.type === 'success' ? 'bg-mint-ink' : 'bg-red-600'}`}>
             {alertMessage.type === 'success' ? <Check size={20} /> : <X size={20} />}
             <p className="text-base font-medium">{alertMessage.text}</p>

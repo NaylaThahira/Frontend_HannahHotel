@@ -48,106 +48,110 @@ export function getCategorySalesCopy(
   overrides?: CategorySalesCopyOverrides
 ): CategorySalesCopy {
   const key = normalizeCategoryKey(categoryName)
+  const brandName =
+    branchLabel.toLowerCase() === 'padang'
+      ? "Hannah Guest House Syari'ah"
+      : `Hannah Hotel Syari'ah ${branchLabel}`
 
   let base: CategorySalesCopy
 
-  if (key.includes('meeting') || key.includes('mice') || key.includes('rapat')) {
+  if (key.includes('rapat') || key.includes('seminar') || key.includes('meeting') || key.includes('mice')) {
     base = {
-      experienceTitle: 'Standar Pertemuan Profesional',
+      experienceTitle: 'Ruang Rapat Nyaman dan Siap Pakai',
       experienceNarrative:
-        'Kami memahami bahwa keberhasilan rapat, pelatihan, maupun konferensi ditentukan oleh fokus peserta dan kelancaran teknis. Setiap ruang pertemuan disiapkan dengan tata cahaya optimal, sirkulasi udara sejuk, dan layanan konsumsi tepat waktu.',
+        'Rapat, pelatihan, maupun seminar berjalan lebih fokus saat ruangan sejuk, terang, dan perlengkapannya siap digunakan. Semua kebutuhan tempat duduk hingga konsumsi kami atur agar acara Anda berjalan lancar.',
       experienceHighlights: [
-        'Tata letak meja fleksibel (Classroom, U-Shape, Theater, atau Boardroom)',
-        'Dukungan perangkat presentasi, tata suara jernih, dan koneksi Wi-Fi stabil',
-        'Sajian Coffee Break & Business Lunch halal yang disiapkan segar tepat jadwal',
+        'Susunan meja dan kursi bisa disesuaikan dengan jumlah peserta acara',
+        'Tersedia perangkat presentasi, pengeras suara jernih, dan Wi-Fi cepat',
+        'Sajian camilan rehat dan makan siang halal disiapkan hangat tepat waktu',
       ],
-      serviceEyebrow: 'Pendampingan Acara Korporasi',
-      serviceTitle: 'Koordinasi Teknis & Jamuan Tanpa Celah dari Awal hingga Selesai',
-      serviceBody: `Tim Event & Banquet Hannah Hotel Syari'ah ${branchLabel} siap mendampingi pengaturan kapasitas peserta, konfigurasi kursi, hingga penyesuaian menu konsumsi sesuai anggaran instansi atau perusahaan Anda.`,
+      serviceEyebrow: 'Bantuan Persiapan Rapat',
+      serviceTitle: 'Pengaturan Ruangan dan Konsumsi Praktis dari Awal hingga Selesai',
+      serviceBody: `Tim ${brandName} siap membantu mengatur kapasitas peserta, tata letak kursi, serta pilihan menu makan sesuai kebutuhan dan anggaran kegiatan Anda.`,
     }
-  } else if (key.includes('arisan') || key.includes('gathering') || key.includes('reuni')) {
+  } else if (key.includes('arisan') || key.includes('kumpul') || key.includes('keluarga') || key.includes('gathering') || key.includes('reuni')) {
     base = {
-      experienceTitle: 'Kehangatan Silaturahmi Tanpa Repot',
+      experienceTitle: 'Kumpul Hangat Tanpa Repot',
       experienceNarrative:
-        'Tidak perlu lagi pusing memikirkan katering dan tempat berkumpul. Area jamuan kami dirancang agar setiap anggota arisan maupun keluarga besar dapat berbincang santai, menikmati hidangan prasmanan hangat, dan bersuka cita bersama.',
+        'Tidak perlu lagi repot memikirkan tempat dan makanan untuk acara kumpul bersama. Area jamuan kami nyaman untuk arisan, reuni, maupun makan bersama keluarga besar dengan hidangan prasmanan hangat.',
       experienceHighlights: [
-        'Area berkumpul yang nyaman dengan privasi terjaga untuk grup & komunitas',
-        'Ragam menu Buffet halal bercita rasa otentik yang disukai semua kalangan',
-        'Suasana santai dengan dukungan fasilitas hiburan untuk mencairkan suasana',
+        'Tempat berkumpul nyaman dan terjaga untuk rombongan keluarga atau komunitas',
+        'Pilihan menu prasmanan halal yang cocok dinikmati semua usia',
+        'Suasana akrab dan santai agar acara silaturahmi terasa lebih berkesan',
       ],
-      serviceEyebrow: 'Rekomendasi Jamuan Komunitas',
-      serviceTitle: 'Kapasitas Meja & Pilihan Menu Prasmanan yang Fleksibel',
-      serviceBody: `Berapa pun jumlah anggota arisan atau rombongan gathering Anda, tim reservasi Hannah Hotel Syari'ah ${branchLabel} siap mengatur tata meja terbaik dan rekomendasi menu favorit tamu kami.`,
+      serviceEyebrow: 'Pilihan Acara Bersama',
+      serviceTitle: 'Pengaturan Meja dan Menu Prasmanan yang Fleksibel',
+      serviceBody: `Berapa pun jumlah peserta arisan atau rombongan Anda, tim reservasi ${brandName} siap membantu memilihkan tata meja dan menu favorit.`,
     }
-  } else if (key.includes('wedding') || key.includes('event') || key.includes('nikah') || key.includes('lamaran')) {
+  } else if (key.includes('pernikahan') || key.includes('acara') || key.includes('wedding') || key.includes('event') || key.includes('nikah') || key.includes('lamaran')) {
     base = {
-      experienceTitle: 'Kemuliaan Momen Sakral & Perayaan Keluarga',
+      experienceTitle: 'Momen Bahagia Lebih Khidmat dan Berkesan',
       experienceNarrative:
-        'Setiap perayaan istimewa layak mendapatkan perhatian pada detail terkecil. Dari penyambutan keluarga hingga kelancaran jamuan tamu undangan, kami memastikan suasana berlangsung khidmat, hangat, dan berkesan.',
+        'Setiap acara keluarga seperti lamaran, akad, maupun resepsi layak disiapkan dengan tenang. Mulai dari ruang acara hingga sajian tamu, semua kami bantu atur dengan rapi dan ramah.',
       experienceHighlights: [
-        'Ruang acara representatif yang mudah dipadukan dengan konsep dekorasi pilihan',
-        'Sajian jamuan prasmanan berkualitas tinggi dengan penyajian higienis & rapi',
-        'Kenyamanan akses parkir serta fasilitas musholla yang bersih bagi tamu undangan',
+        'Ruang acara luas dan mudah ditata sesuai tema dekorasi pilihan keluarga',
+        'Hidangan prasmanan halal disajikan rapi, higienis, dan hangat',
+        'Area parkir memadai serta musholla bersih untuk kenyamanan tamu undangan',
       ],
-      serviceEyebrow: 'Konsultasi Perayaan Spesial',
-      serviceTitle: 'Pendampingan Personal untuk Hari Bahagia Tanpa Khawatir',
-      serviceBody: `Diskusikan konsep acara, alur kedatangan tamu, hingga kombinasi menu jamuan bersama spesialis acara Hannah Hotel Syari'ah ${branchLabel} agar keluarga dapat fokus menikmati momen bahagia.`,
+      serviceEyebrow: 'Konsultasi Acara Keluarga',
+      serviceTitle: 'Persiapan Hari Spesial Lebih Tenang Bersama Tim Kami',
+      serviceBody: `Diskusikan jumlah tamu, susunan acara, dan pilihan menu jamuan bersama tim ${brandName} agar Anda dan keluarga bisa menikmati acara tanpa khawatir.`,
     }
   } else if (key.includes('menginap') || key.includes('honeymoon') || key.includes('stay') || key.includes('kamar')) {
     base = {
-      experienceTitle: 'Kualitas Istirahat & Keramahtamahan Syari’ah',
+      experienceTitle: 'Istirahat Tenang dalam Suasana Syari’ah',
       experienceNarrative:
-        'Dirancang bagi tamu yang menginginkan lebih dari sekadar tempat bermalam. Paket akomodasi kami menggabungkan kebersihan kamar berstandar tinggi, suasana tenang, serta layanan bersantap yang memudahkan perjalanan Anda.',
+        'Nikmati waktu istirahat yang bersih, tenang, dan nyaman bersama keluarga atau saat perjalanan kerja. Lokasi strategis memudahkan Anda menjangkau tempat makan dan tujuan utama di kota.',
       experienceHighlights: [
-        'Kamar bersih dan terawat dengan suasana tenang untuk istirahat berkualitas',
-        'Kemudahan akses menuju destinasi utama dan pusat kuliner sekitar hotel',
-        'Pelayanan resepsionis dan staf yang sigap membantu kebutuhan perjalanan Anda',
+        'Kamar bersih dan terawat untuk tidur yang lebih nyenyak',
+        'Akses mudah ke tempat wisata dan pusat kuliner terdekat',
+        'Resepsionis 24 jam yang ramah dan siap membantu selama Anda menginap',
       ],
-      serviceEyebrow: 'Penyesuaian Masa Menginap',
-      serviceTitle: 'Rencana Perjalanan Keluarga & Kunjungan Dinas Lebih Praktis',
-      serviceBody: `Hubungi tim resepsionis Hannah Hotel Syari'ah ${branchLabel} untuk mengatur jadwal check-in, kebutuhan kamar berdekatan bagi rombongan keluarga, maupun paket menginap jangka panjang.`,
+      serviceEyebrow: 'Bantuan Pemesanan Kamar',
+      serviceTitle: 'Rencana Menginap Keluarga dan Perjalanan Kerja Lebih Praktis',
+      serviceBody: `Hubungi resepsionis ${brandName} untuk menanyakan jadwal check-in, permintaan kamar bersebelahan untuk keluarga, atau paket menginap beberapa malam.`,
     }
-  } else if (key.includes('kafe') || key.includes('resto') || key.includes('kuliner') || key.includes('dining')) {
+  } else if (key.includes('makan') || key.includes('kafe') || key.includes('resto') || key.includes('kuliner') || key.includes('dining')) {
     base = {
-      experienceTitle: 'Cita Rasa Terkurasi dalam Suasana Hangat',
+      experienceTitle: 'Sajian Hangat untuk Dinikmati Bersama',
       experienceNarrative:
-        'Mulai dari hidangan khas Nusantara hingga sajian favorit keluarga, setiap paket bersantap di Kafe & Resto kami diracik dari bahan segar pilihan dengan porsi memuaskan dan penyajian berkelas.',
+        'Dari masakan Nusantara hingga menu favorit keluarga, setiap hidangan di Kafe & Resto kami dimasak dari bahan segar pilihan dengan porsi pas dan rasa yang akrab di lidah.',
       experienceHighlights: [
-        'Bahan baku halal berkualitas yang diolah langsung oleh tim dapur berpengalaman',
-        'Suasana ruang makan yang nyaman untuk bersantap santai maupun diskusi ringan',
-        'Pilihan paket grup yang ekonomis dengan variasi menu lengkap',
+        'Bahan makanan halal dan segar yang dimasak langsung oleh tim dapur kami',
+        'Ruang makan nyaman untuk bersantai bersama keluarga atau rekan',
+        'Tersedia paket makan rombongan yang hemat dengan pilihan menu lengkap',
       ],
-      serviceEyebrow: 'Reservasi Meja & Menu Grup',
-      serviceTitle: 'Siap Menjamu Rombongan Keluarga, Komunitas, dan Tamu Instansi',
-      serviceBody: `Pesan lebih awal melalui tim Kafe & Resto Hannah Hotel Syari'ah ${branchLabel} agar meja dan hidangan hangat langsung siap tersaji tepat saat rombongan Anda tiba.`,
+      serviceEyebrow: 'Pemesanan Meja dan Makan Rombongan',
+      serviceTitle: 'Siap Menjamu Keluarga, Komunitas, dan Rombongan Tamu',
+      serviceBody: `Pesan meja dan menu lebih awal di ${brandName} agar hidangan hangat siap disajikan tepat saat rombongan Anda tiba.`,
     }
-  } else if (key.includes('sport') || key.includes('wellness') || key.includes('gym') || key.includes('fitness')) {
+  } else if (key.includes('olahraga') || key.includes('kebugaran') || key.includes('sport') || key.includes('wellness') || key.includes('gym') || key.includes('fitness')) {
     base = {
-      experienceTitle: 'Kebugaran Optimal dalam Suasana Nyaman & Aman',
+      experienceTitle: 'Tetap Bugar di Tempat yang Nyaman',
       experienceNarrative:
-        'Jaga kebugaran tubuh dan energi harian Anda di Hannah Sport Centre. Area fitness kami dirancang nyaman, bersih, dan aman dengan pilihan alat latihan lengkap untuk menunjang rutinitas olahraga harian maupun kunjungan santai.',
+        'Jaga kebugaran tubuh Anda di Hannah Sport Centre. Ruang olahraga kami bersih, aman, dan dilengkapi peralatan latihan untuk rutinitas harian maupun kunjungan santai.',
       experienceHighlights: [
-        'Akses latihan Full Time per kunjungan tanpa kewajiban keanggotaan tahunan',
-        'Jadwal operasional fleksibel dari pagi hingga malam hari (Senin–Minggu)',
-        'Lingkungan olahraga yang bersih, tertib, nyaman, dan ramah bagi seluruh kalangan',
+        'Bisa langsung latihan per kunjungan tanpa harus berlangganan tahunan',
+        'Buka setiap hari dari pagi hingga malam (Senin sampai Minggu)',
+        'Ruang latihan bersih, tertib, dan nyaman untuk semua pengunjung',
       ],
       serviceEyebrow: 'Hannah Sport Centre',
-      serviceTitle: 'Fasilitas Latihan Lengkap untuk Kebugaran Harian Anda',
-      serviceBody: `Datang langsung ke Hannah Sport Centre di Hannah Hotel Syari'ah ${branchLabel} atau hubungi resepsionis kami untuk informasi jam operasional, kunjungan grup, maupun jadwal latihan terbaik.`,
+      serviceTitle: 'Alat Latihan Lengkap untuk Kebugaran Harian Anda',
+      serviceBody: `Datang langsung ke Hannah Sport Centre di ${brandName} atau hubungi resepsionis kami untuk info jam buka dan kunjungan rombongan.`,
     }
   } else {
     base = {
-      experienceTitle: 'Nilai Lebih untuk Setiap Agenda Anda',
+      experienceTitle: 'Pilihan Paket Praktis untuk Berbagai Kebutuhan',
       experienceNarrative:
-        'Kami merangkum kebutuhan ruang, sajian bersantap, dan fasilitas pendukung ke dalam paket yang praktis dan transparan. Anda cukup memilih paket yang paling sesuai, dan tim kami yang akan memastikan seluruh detailnya berjalan sempurna.',
+        'Kebutuhan ruangan, konsumsi, dan fasilitas pendukung sudah kami siapkan dalam satu paket yang jelas dan praktis. Anda cukup memilih paket yang cocok dengan rencana acara Anda.',
       experienceHighlights: [
-        'Kombinasi fasilitas ruang, konsumsi, dan layanan yang praktis dalam satu paket',
-        'Standar pelayanan syari’ah yang ramah, bersih, dan mengutamakan kenyamanan tamu',
-        'Fleksibilitas penyesuaian kuota peserta maupun fasilitas tambahan sesuai kebutuhan',
+        'Ruangan, makanan, dan fasilitas sudah tergabung dalam satu paket praktis',
+        'Pelayanan syari’ah yang ramah, bersih, dan mengutamakan kenyamanan tamu',
+        'Jumlah peserta dan kebutuhan tambahan bisa disesuaikan dengan acara Anda',
       ],
-      serviceEyebrow: 'Konsultasi & Penyesuaian Paket',
-      serviceTitle: 'Rekomendasi Terbaik Sesuai Jumlah Tamu dan Kebutuhan Acara',
-      serviceBody: `Masih menimbang paket yang paling pas? Konsultasikan rencana acara atau kunjungan Anda bersama tim reservasi Hannah Hotel Syari'ah ${branchLabel} untuk mendapatkan rekomendasi paling efisien.`,
+      serviceEyebrow: 'Konsultasi Pilihan Paket',
+      serviceTitle: 'Rekomendasi Paket Sesuai Jumlah Tamu dan Anggaran Anda',
+      serviceBody: `Masih bingung memilih paket yang paling pas? Hubungi tim reservasi ${brandName} untuk mendapatkan saran terbaik sesuai rencana kegiatan Anda.`,
     }
   }
 

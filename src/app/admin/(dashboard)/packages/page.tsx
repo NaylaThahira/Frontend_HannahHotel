@@ -1,6 +1,7 @@
 "use client";
 
 import BranchLocationField from '@/components/BranchLocationField';
+import HannahSelect from '@/components/ui/HannahSelect';
 import { usePathname } from 'next/navigation';
 import { adminApi, adminLocation, adminFetch } from '@/lib/admin-api';
 import { resolveImageUrl } from '@/lib/api';
@@ -60,12 +61,12 @@ const PRICE_UNIT_OPTIONS: Array<{ value: string; label: string }> = [
 ];
 
 const PACKAGE_CATEGORY_PRESETS = [
-  "Arisan & Gathering",
-  "Meeting & MICE",
-  "Wedding & Event",
-  "Sport & Wellness",
-  "Menginap & Honeymoon",
-  "Kafe & Resto",
+  "Arisan & Kumpul Keluarga",
+  "Ruang Rapat & Seminar",
+  "Pernikahan & Acara",
+  "Olahraga & Kebugaran",
+  "Paket Menginap & Keluarga",
+  "Makan & Kafe",
   "Promo Spesial",
   DEFAULT_PACKAGE_CATEGORY,
 ];
@@ -154,8 +155,12 @@ export default function PackageManagementPage() {
   const [preview, setPreview] = useState<string | null>(null);
   const [notice, setNotice] = useState<NoticeState | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeletingPackage, setIsDeletingPackage] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCopyModalOpen, setIsCopyModalOpen] = useState(false);
+  const [copyModalInitialCat, setCopyModalInitialCat] = useState<string | null>(null);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [categoryOverrides, setCategoryOverrides] = useState<CategorySalesCopyOverrides>({});
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>("ALL");
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -253,6 +258,50 @@ export default function PackageManagementPage() {
     return true;
   };
 
+  const renameCategory = async (oldCategory: string, newCategory: string) => {
+    const res = await adminFetch(`${api}/api/packages/categories/rename`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ oldCategory, newCategory }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showNotice(body.error || "Gagal mengubah nama kategori", "error");
+      return false;
+    }
+    if (body.categoryOverrides && typeof body.categoryOverrides === "object") {
+      setCategoryOverrides(body.categoryOverrides);
+    }
+    if (selectedCategoryFilter === oldCategory) {
+      setSelectedCategoryFilter(newCategory);
+    }
+    await load();
+    showNotice(body.message || `Kategori diubah menjadi "${newCategory}"`, "success");
+    return true;
+  };
+
+  const deleteCategory = async (category: string) => {
+    const res = await adminFetch(`${api}/api/packages/categories`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ category, fallbackCategory: DEFAULT_PACKAGE_CATEGORY }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showNotice(body.error || "Gagal menghapus kategori", "error");
+      return false;
+    }
+    if (body.categoryOverrides && typeof body.categoryOverrides === "object") {
+      setCategoryOverrides(body.categoryOverrides);
+    }
+    if (selectedCategoryFilter === category) {
+      setSelectedCategoryFilter("ALL");
+    }
+    await load();
+    showNotice(body.message || `Kategori "${category}" berhasil dihapus`, "success");
+    return true;
+  };
+
   const open = (item: HotelPackage | null = null) => {
     setIsModalOpen(true);
     setEditing(item);
@@ -303,44 +352,63 @@ export default function PackageManagementPage() {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const resolvedCategory =
-      form.categoryChoice === "__custom__"
-        ? normalizeCategoryName(form.customCategory)
-        : normalizeCategoryName(form.categoryChoice);
-    const composedPrice = composePackagePrice(form.priceDigits, form.priceUnit, form.customPriceUnit);
-
-    const data = new FormData();
-    data.append("location", location);
-    data.append("name", form.name);
-    data.append("category", resolvedCategory);
-    data.append("price", composedPrice);
-    data.append("description", form.description);
-    data.append("included", JSON.stringify(form.included));
-    if (file) data.append("image", file);
-    const res = await adminFetch(editing ? `${api}/api/packages/${editing.id}` : `${api}/api/packages`, {
-      method: editing ? "PUT" : "POST",
-      body: data,
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      showNotice(body.error || "Gagal menyimpan paket", "error");
+    if (isSubmitting) return;
+    if (file && (file.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
+      showNotice("Gambar paket harus JPG, PNG, atau WEBP maksimal 5 MB", "error");
       return;
     }
-    close();
-    await load();
-    showNotice("Paket berhasil disimpan", "success");
+    setIsSubmitting(true);
+    try {
+      const resolvedCategory =
+        form.categoryChoice === "__custom__"
+          ? normalizeCategoryName(form.customCategory)
+          : normalizeCategoryName(form.categoryChoice);
+      const composedPrice = composePackagePrice(form.priceDigits, form.priceUnit, form.customPriceUnit);
+
+      const data = new FormData();
+      data.append("location", location);
+      data.append("name", form.name);
+      data.append("category", resolvedCategory);
+      data.append("price", composedPrice);
+      data.append("description", form.description);
+      data.append("included", JSON.stringify(form.included));
+      if (file) data.append("image", file);
+      const res = await adminFetch(editing ? `${api}/api/packages/${editing.id}` : `${api}/api/packages`, {
+        method: editing ? "PUT" : "POST",
+        body: data,
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        showNotice(body.error || "Gagal menyimpan paket", "error");
+        return;
+      }
+      close();
+      await load();
+      showNotice("Paket berhasil disimpan", "success");
+    } catch {
+      showNotice("Gagal menyimpan paket", "error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const remove = async () => {
-    if (!deleting) return;
-    const res = await adminFetch(`${api}/api/packages/${deleting}`, { method: "DELETE" });
-    if (res.ok) {
-      await load();
-      showNotice("Paket berhasil dihapus", "success");
-    } else {
+    if (!deleting || isDeletingPackage) return;
+    setIsDeletingPackage(true);
+    try {
+      const res = await adminFetch(`${api}/api/packages/${deleting}`, { method: "DELETE" });
+      if (res.ok) {
+        await load();
+        showNotice("Paket berhasil dihapus", "success");
+      } else {
+        showNotice("Gagal menghapus paket", "error");
+      }
+    } catch {
       showNotice("Gagal menghapus paket", "error");
+    } finally {
+      setIsDeletingPackage(false);
+      setDeleting(null);
     }
-    setDeleting(null);
   };
 
   return (
@@ -373,7 +441,19 @@ export default function PackageManagementPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setIsCopyModalOpen(true)}
+            onClick={() => setIsCategoryModalOpen(true)}
+            data-testid="open-category-manager-modal"
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-primary/30 bg-white px-4 py-2 text-sm font-medium text-primary shadow-sm transition-colors hover:border-primary hover:bg-primary/5"
+          >
+            <Tag size={16} />
+            Kelola Kategori
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setCopyModalInitialCat(null);
+              setIsCopyModalOpen(true);
+            }}
             data-testid="open-category-copy-modal"
             className="inline-flex items-center justify-center gap-2 rounded-md border border-primary/30 bg-white px-4 py-2 text-sm font-medium text-primary shadow-sm transition-colors hover:border-primary hover:bg-primary/5"
           >
@@ -504,28 +584,46 @@ export default function PackageManagementPage() {
         setPreview={setPreview}
         onClose={close}
         onSubmit={submit}
+        isSubmitting={isSubmitting}
+      />
+
+      <CategoryManagerModal
+        isOpen={isCategoryModalOpen}
+        branchLabel={branchLabel}
+        items={items}
+        categories={existingItemCategories}
+        onClose={() => setIsCategoryModalOpen(false)}
+        onRename={renameCategory}
+        onDelete={deleteCategory}
+        onEditCopy={(cat) => {
+          setIsCategoryModalOpen(false);
+          setCopyModalInitialCat(cat);
+          setIsCopyModalOpen(true);
+        }}
       />
 
       <CategoryCopyModal
         isOpen={isCopyModalOpen}
         branchLabel={branchLabel}
+        initialCategory={copyModalInitialCat}
         categories={existingItemCategories.length > 0 ? existingItemCategories : [DEFAULT_PACKAGE_CATEGORY]}
         overrides={categoryOverrides}
         onClose={() => setIsCopyModalOpen(false)}
         onSave={saveCategoryOverrides}
+        onRename={renameCategory}
       />
 
       {deleting && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="delete-pkg-title" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-xl bg-white p-6 text-center">
-            <Trash2 className="mx-auto mb-4 text-red-600" size={40} />
-            <h3 className="text-xl font-bold">Hapus Paket?</h3>
+            <Trash2 className="mx-auto mb-4 text-red-600" size={40} aria-hidden="true" />
+            <h3 id="delete-pkg-title" className="text-xl font-bold">Hapus Paket?</h3>
             <p className="my-5 text-sm text-gray-500">Data paket dan fotonya akan dihapus.</p>
-            <button onClick={() => setDeleting(null)} className="mr-3 rounded-md px-4 py-2 text-sm">
+            <button type="button" disabled={isDeletingPackage} onClick={() => setDeleting(null)} className="mr-3 rounded-md px-4 py-2 text-sm disabled:opacity-50">
               Batal
             </button>
-            <button onClick={remove} className="rounded-md bg-red-600 px-4 py-2 text-sm text-white">
-              Ya, Hapus
+            <button type="button" disabled={isDeletingPackage} onClick={remove} className="rounded-md bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50">
+              {isDeletingPackage ? "Menghapus..." : "Ya, Hapus"}
             </button>
           </div>
         </div>
@@ -534,43 +632,267 @@ export default function PackageManagementPage() {
   );
 }
 
+function CategoryManagerModal({
+  isOpen,
+  branchLabel,
+  items,
+  categories,
+  onClose,
+  onRename,
+  onDelete,
+  onEditCopy,
+}: {
+  isOpen: boolean;
+  branchLabel: string;
+  items: HotelPackage[];
+  categories: string[];
+  onClose: () => void;
+  onRename: (oldCategory: string, newCategory: string) => Promise<boolean>;
+  onDelete: (category: string) => Promise<boolean>;
+  onEditCopy: (category: string) => void;
+}) {
+  const [editingCat, setEditingCat] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState("");
+  const [busyCat, setBusyCat] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setEditingCat(null);
+      setDraftName("");
+      setBusyCat(null);
+    }
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const startRename = (cat: string) => {
+    setEditingCat(cat);
+    setDraftName(cat);
+  };
+
+  const commitRename = async (oldCat: string) => {
+    const trimmed = draftName.trim();
+    if (!trimmed || trimmed === oldCat) {
+      setEditingCat(null);
+      return;
+    }
+    setBusyCat(oldCat);
+    const ok = await onRename(oldCat, trimmed);
+    setBusyCat(null);
+    if (ok) {
+      setEditingCat(null);
+      setDraftName("");
+    }
+  };
+
+  const handleDelete = async (cat: string, count: number) => {
+    if (
+      !confirm(
+        `Hapus kategori "${cat}"? ${count} paket di dalamnya tidak akan hilang, melainkan dipindahkan ke "${DEFAULT_PACKAGE_CATEGORY}".`
+      )
+    ) {
+      return;
+    }
+    setBusyCat(cat);
+    await onDelete(cat);
+    setBusyCat(null);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      data-testid="category-manager-modal"
+    >
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b px-6 py-4">
+          <div>
+            <h3 className="text-lg font-bold text-gray-900">
+              Kelola Kategori Paket ({branchLabel})
+            </h3>
+            <p className="text-xs text-gray-500">
+              Ubah nama kategori sekaligus untuk seluruh paket di dalamnya, atau hapus kategori (paket otomatis dipindahkan ke {DEFAULT_PACKAGE_CATEGORY}).
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto p-6">
+          {categories.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-sm text-gray-500">
+              Belum ada kategori paket di cabang {branchLabel}. Tambah paket terlebih dahulu untuk membuat kategori.
+            </p>
+          ) : (
+            <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200">
+              {categories.map((cat) => {
+                const count = items.filter((it) => normalizeCategoryName(it.category) === cat).length;
+                const isRowEditing = editingCat === cat;
+                const isBusy = busyCat === cat;
+                const isDefaultCat = cat === DEFAULT_PACKAGE_CATEGORY;
+
+                return (
+                  <li key={cat} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    {isRowEditing ? (
+                      <div className="flex flex-1 flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          maxLength={80}
+                          value={draftName}
+                          disabled={isBusy}
+                          autoFocus
+                          onChange={(e) => setDraftName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              commitRename(cat);
+                            } else if (e.key === "Escape") {
+                              setEditingCat(null);
+                            }
+                          }}
+                          className="min-w-[180px] flex-1 rounded-md border border-primary px-3 py-1.5 text-sm font-medium text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                        <button
+                          type="button"
+                          disabled={isBusy || !draftName.trim() || draftName.trim() === cat}
+                          onClick={() => commitRename(cat)}
+                          className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
+                        >
+                          <Check size={14} />
+                          {isBusy ? "Menyimpan..." : "Simpan"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setEditingCat(null)}
+                          className="rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50"
+                        >
+                          Batal
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-3">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange/30 bg-orange/10 px-3 py-1 text-xs font-semibold text-orange-ink">
+                            <Tag size={12} />
+                            {cat}
+                          </span>
+                          <span className="text-xs text-gray-500">{count} paket</span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => startRename(cat)}
+                            className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:border-primary hover:text-primary"
+                          >
+                            <Edit2 size={13} />
+                            Ubah Nama
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => onEditCopy(cat)}
+                            className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:border-primary hover:text-primary"
+                          >
+                            <FileEdit size={13} />
+                            Edit Konten
+                          </button>
+                          {!isDefaultCat && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleDelete(cat, count)}
+                              className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100 disabled:opacity-50"
+                            >
+                              <Trash2 size={13} />
+                              Hapus
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className="flex justify-end border-t px-6 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CategoryCopyModal({
   isOpen,
   branchLabel,
+  initialCategory,
   categories,
   overrides,
   onClose,
   onSave,
+  onRename,
 }: {
   isOpen: boolean;
   branchLabel: string;
+  initialCategory?: string | null;
   categories: string[];
   overrides: CategorySalesCopyOverrides;
   onClose: () => void;
   onSave: (nextOverrides: CategorySalesCopyOverrides) => Promise<boolean>;
+  onRename: (oldCategory: string, newCategory: string) => Promise<boolean>;
 }) {
-  const [selectedCat, setSelectedCat] = useState<string>(categories[0] || "Meeting & MICE");
+  const [selectedCat, setSelectedCat] = useState<string>(initialCategory || categories[0] || "Meeting & MICE");
+  const [renameValue, setRenameValue] = useState<string>(initialCategory || categories[0] || "Meeting & MICE");
+  const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState<CategorySalesCopy>(() =>
-    getCategorySalesCopy(categories[0] || "Meeting & MICE", branchLabel, overrides),
+    getCategorySalesCopy(initialCategory || categories[0] || "Meeting & MICE", branchLabel, overrides),
   );
   const [newHighlight, setNewHighlight] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
-    const targetCat = categories[0] || "Meeting & MICE";
+    const targetCat =
+      (initialCategory && categories.includes(initialCategory) ? initialCategory : null) ||
+      categories[0] ||
+      "Meeting & MICE";
     setSelectedCat(targetCat);
+    setRenameValue(targetCat);
     setDraft(getCategorySalesCopy(targetCat, branchLabel, overrides));
     setNewHighlight("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+  }, [isOpen, initialCategory]);
 
   if (!isOpen) return null;
 
   const handleSelectCategory = (cat: string) => {
     setSelectedCat(cat);
+    setRenameValue(cat);
     setDraft(getCategorySalesCopy(cat, branchLabel, overrides));
     setNewHighlight("");
+  };
+
+  const handleInlineRename = async () => {
+    const trimmed = renameValue.trim();
+    if (!trimmed || trimmed === selectedCat) return;
+    setRenaming(true);
+    const ok = await onRename(selectedCat, trimmed);
+    setRenaming(false);
+    if (ok) {
+      setSelectedCat(trimmed);
+      setRenameValue(trimmed);
+    }
   };
 
   const handleResetDefault = () => {
@@ -627,32 +949,52 @@ function CategoryCopyModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5 overflow-y-auto p-6">
-          <div className="flex flex-col gap-3 rounded-lg border border-primary/15 bg-[#f4f9f6] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex-1">
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-primary">
-                Pilih Kategori yang Ingin Diedit
-              </label>
-              <select
-                aria-label="Pilih Kategori Konten"
-                value={selectedCat}
-                onChange={(e) => handleSelectCategory(e.target.value)}
-                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          <div className="space-y-3 rounded-lg border border-primary/15 bg-[#f4f9f6] p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex-1">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-primary">
+                  Pilih Kategori yang Ingin Diedit
+                </label>
+                <HannahSelect
+                  ariaLabel="Pilih Kategori Konten"
+                  value={selectedCat}
+                  onChange={handleSelectCategory}
+                  options={categories.map((cat) => ({ value: cat, label: cat }))}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleResetDefault}
+                className="inline-flex items-center gap-1.5 self-start rounded-md border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:self-end"
               >
-                {categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+                <RotateCcw size={14} />
+                Reset ke Rekomendasi Default
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleResetDefault}
-              className="inline-flex items-center gap-1.5 self-start rounded-md border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:self-end"
-            >
-              <RotateCcw size={14} />
-              Reset ke Rekomendasi Default
-            </button>
+
+            <div className="border-t border-primary/10 pt-3">
+              <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+                Ubah Nama Kategori (berlaku untuk semua paket dalam kategori ini)
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={renameValue}
+                  disabled={renaming}
+                  onChange={(e) => setRenameValue(e.target.value)}
+                  className="min-w-[200px] flex-1 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+                <button
+                  type="button"
+                  onClick={handleInlineRename}
+                  disabled={renaming || !renameValue.trim() || renameValue.trim() === selectedCat}
+                  className="rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 disabled:opacity-45"
+                >
+                  {renaming ? "Mengubah..." : "Simpan Nama Kategori"}
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Blok Kiri: Standar Pertemuan Profesional / Sorotan Pengalaman */}
@@ -815,6 +1157,7 @@ function PackageModal({
   setPreview,
   onClose,
   onSubmit,
+  isSubmitting,
 }: {
   ownLocation: string;
   isOpen: boolean;
@@ -831,6 +1174,7 @@ function PackageModal({
   setPreview: (value: string | null) => void;
   onClose: () => void;
   onSubmit: (event: React.FormEvent) => void;
+  isSubmitting: boolean;
 }) {
   if (!isOpen) return null;
 
@@ -868,18 +1212,15 @@ function PackageModal({
 
             <div>
               <label className="mb-2 block text-sm font-medium text-gray-700">Kategori Paket</label>
-              <select
+              <HannahSelect
+                ariaLabel="Kategori Paket"
                 value={form.categoryChoice}
-                onChange={(e) => setForm({ ...form, categoryChoice: e.target.value })}
-                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                {availableCategories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-                <option value="__custom__">+ Kategori Baru (Kustom)...</option>
-              </select>
+                onChange={(nextVal) => setForm({ ...form, categoryChoice: nextVal })}
+                options={[
+                  ...availableCategories.map((cat) => ({ value: cat, label: cat })),
+                  { value: "__custom__", label: "+ Kategori Baru (Kustom)...", accent: true },
+                ]}
+              />
               {form.categoryChoice === "__custom__" && (
                 <input
                   required
@@ -911,18 +1252,16 @@ function PackageModal({
                 </p>
               </div>
               <div>
-                <select
-                  aria-label="Satuan Harga Paket"
+                <HannahSelect
+                  ariaLabel="Satuan Harga Paket"
                   value={form.priceUnit}
-                  onChange={(e) => setForm({ ...form, priceUnit: e.target.value })}
-                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  {PRICE_UNIT_OPTIONS.map((opt) => (
-                    <option key={opt.value || "none"} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(nextVal) => setForm({ ...form, priceUnit: nextVal })}
+                  options={PRICE_UNIT_OPTIONS.map((opt) => ({
+                    value: opt.value,
+                    label: opt.label,
+                    accent: opt.value === "__custom__",
+                  }))}
+                />
                 {form.priceUnit === "__custom__" && (
                   <input
                     type="text"
@@ -1023,11 +1362,11 @@ function PackageModal({
             )}
           </div>
           <div className="flex justify-end gap-3 border-t pt-5">
-            <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+            <button type="button" disabled={isSubmitting} onClick={onClose} className="rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50">
               Batal
             </button>
-            <button type="submit" className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-primary/90">
-              Simpan Data
+            <button type="submit" disabled={isSubmitting} className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50">
+              {isSubmitting ? "Menyimpan..." : "Simpan Data"}
             </button>
           </div>
         </form>

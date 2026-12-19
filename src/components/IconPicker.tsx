@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Search, ChevronDown } from 'lucide-react';
+import { Check, Search, ChevronDown } from 'lucide-react';
 import { HOTEL_ICON_MAP, HOTEL_ICON_NAMES, getHotelIcon } from '@/lib/hotel-icons';
 
 interface IconPickerProps {
@@ -15,18 +15,25 @@ export default function IconPicker({ value, onChange, className = '' }: IconPick
   const [search, setSearch] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close when clicking outside
   useEffect(() => {
+    if (!isOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [isOpen]);
 
   const filteredIcons = useMemo(() => {
     if (!search.trim()) {
@@ -44,52 +51,81 @@ export default function IconPicker({ value, onChange, className = '' }: IconPick
     <div className={`relative ${className}`} ref={dropdownRef}>
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-mint focus:outline-none focus:ring-1 focus:ring-mint"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm transition-all duration-200 focus-visible:outline-none ${
+          isOpen
+            ? 'border-primary ring-2 ring-primary/15 shadow-sm'
+            : 'border-primary/20 shadow-xs hover:border-primary/45'
+        }`}
       >
-        <div className="flex items-center gap-2">
-          <SelectedIcon size={16} className="text-mint" />
-          <span className="truncate">{value || 'Pilih Ikon'}</span>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+            <SelectedIcon size={14} />
+          </span>
+          <span className="truncate font-medium text-ink">{value || 'Pilih Ikon'}</span>
         </div>
-        <ChevronDown size={14} className="text-gray-400" />
+        <ChevronDown
+          size={15}
+          aria-hidden="true"
+          className={`shrink-0 text-primary/70 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {isOpen && (
-        <div className="absolute z-20 mt-1 w-[250px] rounded-md bg-white p-2 shadow-lg ring-1 ring-black/5 focus:outline-none">
+        <div
+          role="listbox"
+          className="absolute z-50 mt-2 w-[264px] rounded-xl border border-primary/15 bg-white p-2 shadow-[0_18px_40px_rgba(0,40,20,0.16)] ring-1 ring-primary/5 focus:outline-none"
+        >
           <div className="relative mb-2">
-            <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-primary/55" size={14} />
             <input
               type="text"
               placeholder="Cari ikon..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-md border border-gray-200 py-1.5 pl-8 pr-3 text-sm focus:border-mint focus:outline-none focus:ring-1 focus:ring-mint"
+              className="w-full rounded-lg border border-primary/20 bg-cream/70 py-1.5 pl-8 pr-3 text-sm text-ink placeholder:text-secondary/60 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
               onClick={(e) => e.stopPropagation()}
             />
           </div>
-          <div className="max-h-60 overflow-y-auto space-y-1">
+          <div className="max-h-60 space-y-0.5 overflow-y-auto pr-0.5">
             {filteredIcons.length === 0 ? (
-              <div className="text-center text-xs text-gray-500 py-2">Ikon tidak ditemukan</div>
+              <div className="py-3 text-center text-xs text-secondary">Ikon tidak ditemukan</div>
             ) : (
               filteredIcons.map((iconName) => {
                 const IconComponent = HOTEL_ICON_MAP[iconName];
                 if (!IconComponent) return null;
-                
+                const isSelected = value === iconName;
+
                 return (
                   <button
                     key={iconName}
                     type="button"
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => {
                       onChange(iconName);
                       setIsOpen(false);
                       setSearch('');
                     }}
-                    className={`flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-sm text-left hover:bg-mint/10 transition-colors ${
-                      value === iconName ? 'bg-mint/5 text-mint font-medium' : 'text-gray-700'
+                    className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                      isSelected
+                        ? 'bg-primary/[0.08] font-semibold text-primary'
+                        : 'text-ink/85 hover:bg-cream hover:text-primary'
                     }`}
                   >
-                    <IconComponent size={16} className={value === iconName ? 'text-mint' : 'text-gray-400'} />
-                    <span className="truncate">{iconName}</span>
+                    <span
+                      className={`grid size-7 shrink-0 place-items-center rounded-md transition-colors ${
+                        isSelected
+                          ? 'bg-primary text-white'
+                          : 'bg-cream text-primary/70'
+                      }`}
+                    >
+                      <IconComponent size={15} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{iconName}</span>
+                    {isSelected && <Check size={15} className="shrink-0 text-orange" aria-hidden="true" />}
                   </button>
                 );
               })

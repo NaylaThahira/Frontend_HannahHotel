@@ -2,6 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { resolveImageUrl } from '@/lib/api'
+import { getBranchBrandName, type BranchId, type BranchLogos } from '@/lib/branches'
+import { GUEST_HOUSE_LOGO_DATA } from '@/lib/guest-house-logo-paths'
 
 // 1. Kaligrafi Hijau "Hannah" (2 Path Utama dari logo-navbar.svg)
 const HANNAH_CALLIGRAPHY_PATHS = [
@@ -46,12 +49,12 @@ const SYARIAH_LETTER_PATHS = [
 export function AnimatedHannahLogo() {
   return (
     <svg
-      width={1672}
-      height={941}
-      viewBox="0 0 1672 941"
+      width={1606}
+      height={803}
+      viewBox="33 68 1606 803"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="h-auto w-[240px] max-w-[80vw] shrink-0 sm:w-[320px] lg:w-[380px]"
+      className="h-auto w-[190px] max-w-[75vw] shrink-0 sm:w-[260px] lg:w-[310px]"
       aria-label="Hannah Hotel Syari'ah"
     >
       {/* 1. Kaligrafi Hijau "Hannah" — Stroke Draw + Fill Reveal */}
@@ -135,7 +138,180 @@ export function AnimatedHannahLogo() {
   )
 }
 
-export type BranchId = 'padang' | 'painan'
+export function AnimatedGuestHouseLogo() {
+  return (
+    <svg
+      width={GUEST_HOUSE_LOGO_DATA.width}
+      height={GUEST_HOUSE_LOGO_DATA.height}
+      viewBox={GUEST_HOUSE_LOGO_DATA.viewBox}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-auto w-[270px] max-w-[85vw] shrink-0 sm:w-[370px] lg:w-[440px]"
+      aria-label="Hannah Guest House Syari'ah"
+    >
+      {/* 1. Kaligrafi Hijau "Hannah" — Stroke Draw + Fill Reveal */}
+      <g transform={GUEST_HOUSE_LOGO_DATA.greenTransform}>
+        {HANNAH_CALLIGRAPHY_PATHS.map((item, idx) => (
+          <path
+            key={`gh-calligraphy-${idx}`}
+            d={item.d}
+            pathLength={1}
+            fill={item.fill}
+            stroke={item.fill}
+            strokeWidth={10}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray={1}
+            strokeDashoffset={1}
+            style={{
+              animation: [
+                `hannahStrokeDraw 1.15s ease-in-out ${idx * 0.2}s both`,
+                `hannahFillReveal 0.6s ease-out ${0.55 + idx * 0.2}s both`,
+                `hannahOpacityIn 0.2s linear ${idx * 0.15}s both`,
+              ].join(', '),
+            }}
+          />
+        ))}
+      </g>
+
+      {/* 2. Huruf Oranye "GUEST" — Staggered Letter Reveal */}
+      {GUEST_HOUSE_LOGO_DATA.guestPaths.map((d, idx) => (
+        <path
+          key={`gh-guest-${idx}`}
+          d={d}
+          pathLength={1}
+          fill="#FF7700"
+          fillRule="evenodd"
+          stroke="#FF7700"
+          strokeWidth={5}
+          strokeDasharray={1}
+          strokeDashoffset={1}
+          style={{
+            animation: [
+              `hannahStrokeDraw 0.5s ease-out ${0.7 + idx * 0.07}s both`,
+              `hannahFillReveal 0.35s ease-out ${0.85 + idx * 0.07}s both`,
+              `hannahOpacityIn 0.2s ease-out ${0.7 + idx * 0.07}s both`,
+              `hannahLetterRise24 0.4s ease-out ${0.7 + idx * 0.07}s both`,
+            ].join(', '),
+          }}
+        />
+      ))}
+
+      {/* 3. Huruf Oranye "HOUSE" — Staggered Letter Reveal */}
+      {GUEST_HOUSE_LOGO_DATA.housePaths.map((d, idx) => (
+        <path
+          key={`gh-house-${idx}`}
+          d={d}
+          pathLength={1}
+          fill="#FF7700"
+          fillRule="evenodd"
+          stroke="#FF7700"
+          strokeWidth={5}
+          strokeDasharray={1}
+          strokeDashoffset={1}
+          style={{
+            animation: [
+              `hannahStrokeDraw 0.5s ease-out ${0.95 + idx * 0.07}s both`,
+              `hannahFillReveal 0.35s ease-out ${1.1 + idx * 0.07}s both`,
+              `hannahOpacityIn 0.2s ease-out ${0.95 + idx * 0.07}s both`,
+              `hannahLetterRise24 0.4s ease-out ${0.95 + idx * 0.07}s both`,
+            ].join(', '),
+          }}
+        />
+      ))}
+
+      {/* 4. Pita Chevron Oranye "SYARI'AH" & 4 Garis Aksen */}
+      {GUEST_HOUSE_LOGO_DATA.ribbonPaths.map((d, idx) => (
+        <path
+          key={`gh-ribbon-${idx}`}
+          d={d}
+          pathLength={1}
+          fill="#FF7700"
+          stroke="#FF7700"
+          strokeWidth={4}
+          strokeDasharray={1}
+          strokeDashoffset={1}
+          style={{
+            animation: [
+              `hannahStrokeDraw 0.6s ease-in-out 1.15s both`,
+              `hannahFillReveal 0.4s ease-out 1.35s both`,
+              `hannahOpacityIn 0.2s linear 1.15s both`,
+            ].join(', '),
+          }}
+        />
+      ))}
+
+      {GUEST_HOUSE_LOGO_DATA.accentBarPaths.map((d, idx) => (
+        <path
+          key={`gh-bar-${idx}`}
+          d={d}
+          fill="#FF7700"
+          style={{
+            animation: `hannahLetterRise16 0.3s ease-out ${1.3 + idx * 0.06}s both`,
+          }}
+        />
+      ))}
+
+      {/* 5. Huruf Kuning "SYARI'AH" di Dalam Pita */}
+      {GUEST_HOUSE_LOGO_DATA.syariahLetterPaths.map((d, idx) => (
+        <path
+          key={`gh-syariah-${idx}`}
+          d={d}
+          fill="#FFF026"
+          fillRule="evenodd"
+          style={{
+            animation: `hannahLetterRise16 0.3s ease-out ${1.35 + idx * 0.055}s both`,
+          }}
+        />
+      ))}
+    </svg>
+  )
+}
+
+function AnimatedCustomLogo({ logoUrl, branch }: { logoUrl: string; branch: BranchId }) {
+  const brandLabel = getBranchBrandName(branch, 'full')
+  const resolved = resolveImageUrl(logoUrl)
+
+  return (
+    <div className="relative flex flex-col items-center justify-center px-4 text-center">
+      {/* Soft breathing gold halo */}
+      <div
+        className="pointer-events-none absolute -inset-10 rounded-full bg-radial from-peach/20 via-orange/5 to-transparent blur-2xl"
+        style={{ animation: 'hannahCustomGlow 2s ease-in-out infinite' }}
+      />
+
+      {/* Cinematic left-to-right mask reveal */}
+      <div
+        className="relative z-10 flex items-center justify-center"
+        style={{ animation: 'hannahMaskReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both' }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={resolved}
+          alt={brandLabel}
+          className="max-h-32 w-auto max-w-[78vw] rounded-lg object-contain drop-shadow-[0_12px_32px_rgba(0,0,0,0.45)] sm:max-h-40 sm:max-w-[380px]"
+        />
+      </div>
+
+      {/* Subtle gold divider & branch name reveal */}
+      <div
+        className="relative z-10 mt-6 flex flex-col items-center gap-3"
+        style={{ animation: 'hannahLetterRise16 0.55s ease-out 0.85s both' }}
+      >
+        <div className="flex items-center gap-3">
+          <span className="h-px w-12 bg-gradient-to-r from-transparent to-peach/70" />
+          <span className="size-1.5 rotate-45 bg-orange" />
+          <span className="h-px w-12 bg-gradient-to-l from-transparent to-peach/70" />
+        </div>
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-peach/90 sm:text-sm">
+          {brandLabel}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+export type { BranchId }
 
 interface BranchTransitionContextValue {
   triggerBranchIntro: (branch: BranchId) => void
@@ -164,8 +340,10 @@ function clearEnteringShield() {
 
 export function BranchTransitionProvider({
   children,
+  branchLogos,
 }: {
   children: React.ReactNode
+  branchLogos?: BranchLogos
 }) {
   const pathname = usePathname()
   const [activeIntro, setActiveIntro] = useState<{
@@ -328,7 +506,16 @@ export function BranchTransitionProvider({
             isExiting ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >
-          <AnimatedHannahLogo />
+          {(() => {
+            const customLogo = branchLogos?.[activeIntro.branch]?.trim()
+            if (customLogo) {
+              return <AnimatedCustomLogo logoUrl={customLogo} branch={activeIntro.branch} />
+            }
+            if (activeIntro.branch === 'padang') {
+              return <AnimatedGuestHouseLogo />
+            }
+            return <AnimatedHannahLogo />
+          })()}
         </div>
       )}
       {children}

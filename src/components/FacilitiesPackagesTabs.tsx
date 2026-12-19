@@ -1,9 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { getHotelIcon } from '@/lib/hotel-icons'
 import { resolveImageUrl } from '@/lib/api'
 import type { CategorySalesCopyOverrides } from '@/lib/package-category-copy'
@@ -35,6 +34,7 @@ export default function FacilitiesPackagesTabs({
   facilities,
   packages,
   categoryCopyOverrides,
+  whatsappPhone,
 }: {
   branch: 'padang' | 'painan'
   branchLabel: string
@@ -42,15 +42,28 @@ export default function FacilitiesPackagesTabs({
   facilities: FacilityItem[]
   packages: PackageItem[]
   categoryCopyOverrides?: CategorySalesCopyOverrides
+  whatsappPhone?: string
 }) {
   const [activeTab, setActiveTab] = useState<'facilities' | 'packages'>(initialTab)
-  const router = useRouter()
   const pathname = usePathname()
+
+  useEffect(() => {
+    setActiveTab(initialTab)
+  }, [initialTab])
 
   const handleSelectTab = (tab: 'facilities' | 'packages') => {
     setActiveTab(tab)
     const nextUrl = tab === 'packages' ? `${pathname}?tab=packages` : pathname
-    router.replace(nextUrl, { scroll: false })
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', nextUrl)
+    }
+  }
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault()
+      handleSelectTab(activeTab === 'facilities' ? 'packages' : 'facilities')
+    }
   }
 
   return (
@@ -63,27 +76,35 @@ export default function FacilitiesPackagesTabs({
           aria-label="Pilih kategori fasilitas atau paket"
         >
           <button
+            id="tab-facilities"
             type="button"
             role="tab"
             aria-selected={activeTab === 'facilities'}
+            aria-controls="panel-facilities"
+            tabIndex={activeTab === 'facilities' ? 0 : -1}
             onClick={() => handleSelectTab('facilities')}
-            className={`flex-1 rounded-full px-4 py-2.5 text-sm font-bold tracking-wide transition-all duration-200 sm:px-5 ${
+            onKeyDown={handleTabKeyDown}
+            className={`flex-1 rounded-full px-4 py-2.5 text-sm font-bold tracking-wide transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-5 ${
               activeTab === 'facilities'
                 ? 'bg-primary text-white shadow-sm'
-                : 'text-primary/75 hover:bg-primary/5 hover:text-primary'
+                : 'text-primary/80 hover:bg-primary/5 hover:text-primary'
             }`}
           >
             Fasilitas
           </button>
           <button
+            id="tab-packages"
             type="button"
             role="tab"
             aria-selected={activeTab === 'packages'}
+            aria-controls="panel-packages"
+            tabIndex={activeTab === 'packages' ? 0 : -1}
             onClick={() => handleSelectTab('packages')}
-            className={`flex-1 rounded-full px-4 py-2.5 text-sm font-bold tracking-wide transition-all duration-200 sm:px-5 ${
+            onKeyDown={handleTabKeyDown}
+            className={`flex-1 rounded-full px-4 py-2.5 text-sm font-bold tracking-wide transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-5 ${
               activeTab === 'packages'
                 ? 'bg-primary text-white shadow-sm'
-                : 'text-primary/75 hover:bg-primary/5 hover:text-primary'
+                : 'text-primary/80 hover:bg-primary/5 hover:text-primary'
             }`}
           >
             Paket
@@ -91,11 +112,13 @@ export default function FacilitiesPackagesTabs({
         </div>
       </div>
 
-      {/* Tab Panel: Fasilitas (General Amenities — No Price) */}
+      {/* Tab Panel: Fasilitas */}
       {activeTab === 'facilities' && (
         <div
-          className="mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7 xl:grid-cols-3 xl:gap-8"
+          id="panel-facilities"
           role="tabpanel"
+          aria-labelledby="tab-facilities"
+          className="mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7 xl:grid-cols-3 xl:gap-8"
         >
           {facilities.length === 0 && (
             <p className="col-span-full rounded-2xl border border-primary/10 bg-white p-8 text-center text-secondary shadow-sm">
@@ -121,7 +144,7 @@ export default function FacilitiesPackagesTabs({
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center bg-[#e8f5ee] text-primary">
-                      <IconComp size={56} strokeWidth={1.4} />
+                      <IconComp size={56} strokeWidth={1.4} aria-hidden="true" />
                     </div>
                   )}
                 </div>
@@ -129,7 +152,7 @@ export default function FacilitiesPackagesTabs({
                 <div className="flex flex-1 flex-col p-5 sm:p-6">
                   <div className="flex items-center gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e8f5ee] text-primary">
-                      <IconComp size={20} />
+                      <IconComp size={20} aria-hidden="true" />
                     </span>
                     <h2 className="font-display text-2xl font-semibold leading-snug text-primary">
                       {facility.name}
@@ -153,7 +176,7 @@ export default function FacilitiesPackagesTabs({
                             key={`${name}-${idx}`}
                             className="inline-flex items-center gap-1.5 rounded-full border border-primary/10 bg-[#f4f7f5] px-3 py-1 text-xs font-medium text-secondary"
                           >
-                            <ItemIcon size={13} className="text-primary" />
+                            <ItemIcon size={13} className="text-primary" aria-hidden="true" />
                             <span>{name}</span>
                           </li>
                         )
@@ -167,14 +190,15 @@ export default function FacilitiesPackagesTabs({
         </div>
       )}
 
-      {/* Tab Panel: Paket (Editorial Luxury Per-Category Showcase with Framer Motion) */}
+      {/* Tab Panel: Paket */}
       {activeTab === 'packages' && (
-        <div role="tabpanel">
+        <div id="panel-packages" role="tabpanel" aria-labelledby="tab-packages">
           <PackagesEditorialShowcase
             branch={branch}
             branchLabel={branchLabel}
             packages={packages}
             categoryCopyOverrides={categoryCopyOverrides}
+            whatsappPhone={whatsappPhone}
             onSwitchToFacilities={() => handleSelectTab('facilities')}
           />
         </div>

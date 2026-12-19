@@ -198,7 +198,7 @@ export default function RoomManagementPage() {
         .filter((detail) => detail.kind === 'existing')
         .map((detail) => detail.url.replace(API_URL, ''));
 
-      if (editingRoom && remainingExistingDetailUrls.length > 0) {
+      if (editingRoom) {
         data.append("detailImageUrls", JSON.stringify(remainingExistingDetailUrls.slice(0, 4)));
       }
 

@@ -1,4 +1,6 @@
 import { PhotoViewer, PhotoGrid } from '@/components/PhotoViewer'
+import { getBranchBrandName } from '@/lib/branches'
+import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 
 export type GalleryItem = {
@@ -16,20 +18,21 @@ export default function Gallery({
 }) {
   const galleryImages = images.filter(image => !!image.imageUrl).slice(0, 6)
   const photos = galleryImages.map(image => ({ src: image.imageUrl!, title: image.title }))
-  const galleryHref = activeBranch ? `/${activeBranch}/gallery` : '/gallery'
+  const galleryHref = activeBranch ? `/${activeBranch}/gallery` : '/padang/gallery'
   const branchLabel = activeBranch === 'padang' ? 'Padang' : activeBranch === 'painan' ? 'Painan' : ''
+  const brandName = activeBranch ? getBranchBrandName(activeBranch, 'full') : 'Hannah Group'
 
   return (
     <section id="gallery" className="px-5 py-24 sm:px-10 lg:px-16" style={{ background: '#FCF9F8' }}>
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-16">
         {/* Header */}
         <div className="flex w-full max-w-[1072px] flex-col items-center gap-[15px] text-center">
-          <h2 className="font-display text-[56px] font-bold leading-[62px] tracking-[-1.12px] text-primary">
-            Gallery
+          <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-primary sm:text-5xl">
+            Galeri
           </h2>
           <div className="max-w-[672px]">
             <p className="text-[18px] leading-[29px] text-[#404941]">
-              Jelajahi keindahan dan fasilitas Hannah Hotel{branchLabel ? ` ${branchLabel}` : ''} melalui koleksi foto kami.
+              Jelajahi keindahan dan fasilitas {brandName} melalui koleksi foto kami.
             </p>
           </div>
           <div className="mt-4 flex w-full items-center justify-center gap-4">
@@ -57,9 +60,10 @@ export default function Gallery({
         <div className="-mt-6 text-center">
           <Link
             href={galleryHref}
-            className="inline-flex items-center gap-2 text-sm font-bold tracking-wide text-primary hover:text-orange"
+            className="group inline-flex items-center gap-2 text-sm font-bold tracking-wide text-primary transition-colors hover:text-orange"
           >
-            Lihat Galeri Lengkap <span aria-hidden="true">-&gt;</span>
+            <span>Lihat Galeri Lengkap</span>
+            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
           </Link>
         </div>
       </div>

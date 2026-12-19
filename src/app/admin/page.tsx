@@ -1,6 +1,6 @@
 "use client";
 
-import { adminFetch, adminBase } from '@/lib/admin-api';
+import { adminFetch, adminBase, parseJsonSafe } from '@/lib/admin-api';
 import { API_URL } from '@/lib/api';
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -27,13 +27,12 @@ export default function AdminLoginPage() {
         credentials: "include" // Penting untuk menyimpan cookie HttpOnly dari server
       });
 
-      const result = await res.json();
+      const result = await parseJsonSafe<{ success?: boolean; message?: string; data?: { location?: string } }>(res);
 
-      if (!res.ok || !result.success) {
-        setError(result.message || "Username atau password tidak valid");
+      if (!res.ok || !result?.success || !result.data?.location) {
+        setError(result?.message || "Username atau password tidak valid");
         setLoading(false);
       } else {
-        // Berhasil login dan cookie sudah tersimpan (navigasi tunggal tanpa double-refresh)
         router.replace(adminBase(result.data.location));
       }
     } catch (err) {
@@ -81,14 +80,15 @@ export default function AdminLoginPage() {
             
             {/* Username Field */}
             <div className="flex flex-col space-y-2">
-              <label className="font-sans font-semibold text-sm tracking-wide" style={{ color: "#404941" }}>
+              <label htmlFor="admin-username" className="font-sans font-semibold text-sm tracking-wide" style={{ color: "#404941" }}>
                 Username
               </label>
               <div className="relative w-full h-[50px]">
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#707A70]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 </div>
                 <input
+                  id="admin-username"
                   type="text"
                   autoComplete="username"
                   value={username}
@@ -103,14 +103,15 @@ export default function AdminLoginPage() {
 
             {/* Password Field */}
             <div className="flex flex-col space-y-2">
-              <label className="font-sans font-semibold text-sm tracking-wide" style={{ color: "#404941" }}>
+              <label htmlFor="admin-password" className="font-sans font-semibold text-sm tracking-wide" style={{ color: "#404941" }}>
                 Password
               </label>
               <div className="relative w-full h-[50px]">
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#707A70]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 </div>
                 <input
+                  id="admin-password"
                   type="password"
                   autoComplete="current-password"
                   value={password}

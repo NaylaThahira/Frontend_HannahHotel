@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { adminApi, adminFetch, adminLocation } from '@/lib/admin-api';
 import { resolveImageUrl } from '@/lib/api';
-import { type HotelBranch } from '@/lib/branches';
+import { getBranchBrandName, type HotelBranch } from '@/lib/branches';
 
 export default function BranchManagement({ initialBranch = null }: { initialBranch?: HotelBranch | null }) {
   const location = adminLocation(usePathname());
@@ -69,7 +69,7 @@ export default function BranchManagement({ initialBranch = null }: { initialBran
   return (
     <section id="branch-info" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-bold text-gray-900">Informasi Cabang Hotel</h2>
-      <p className="mt-1 text-sm text-gray-500">Kelola kartu Hannah Hotel {location === 'padang' ? 'Padang' : 'Painan'} yang tampil di beranda.</p>
+      <p className="mt-1 text-sm text-gray-500">Kelola kartu {getBranchBrandName(location === 'padang' ? 'padang' : 'painan', 'full')} yang tampil di portal &amp; beranda.</p>
       {message && <p role="status" className={`mt-4 rounded-lg p-3 text-sm ${failed ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-800'}`}>{message}</p>}
       {!branch ? (failed ? <button onClick={() => setVersion(version + 1)} className="mt-4 text-primary underline">Coba lagi</button> : <p className="mt-6">Memuat informasi cabang...</p>) : (
         <form onSubmit={save} className="mt-6 grid gap-8 lg:grid-cols-2">

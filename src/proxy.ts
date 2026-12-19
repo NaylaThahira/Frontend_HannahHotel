@@ -2,9 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { SERVER_API_URL } from '@/lib/api';
 
-const verifiedTokenCache = new Map<string, number>();
 const inFlightAuth = new Map<string, Promise<boolean>>();
-const TOKEN_CACHE_TTL_MS = 600_000; // 10 minutes
 
 async function verifyJwtLocally(token: string, expectedLocation: string): Promise<boolean> {
   try {
@@ -15,9 +13,13 @@ async function verifyJwtLocally(token: string, expectedLocation: string): Promis
     const parts = token.split('.');
     if (parts.length !== 3) return false;
     const [headerB64, payloadB64, sigB64] = parts;
-    const payloadJson = Buffer.from(payloadB64, 'base64url').toString('utf8');
-    const payload = JSON.parse(payloadJson);
-    if (payload.exp && Date.now() >= payload.exp * 1000) return false;
+
+    const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8'));
+    if (header?.alg !== 'HS256') return false;
+
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    // Require explicit exp claim and enforce strict expiry on every request (no stale 10-min cache)
+    if (typeof payload?.exp !== 'number' || Date.now() >= payload.exp * 1000) return false;
     if (payload.location !== expectedLocation) return false;
 
     const encoder = new TextEncoder();
@@ -37,20 +39,13 @@ async function verifyJwtLocally(token: string, expectedLocation: string): Promis
 }
 
 async function verifyToken(location: string, token: string): Promise<boolean> {
-  const cacheKey = `${location}:${token}`;
-  const now = Date.now();
-  const cachedExpiry = verifiedTokenCache.get(cacheKey);
-  if (cachedExpiry && cachedExpiry > now) {
-    return true;
-  }
-
-  // Fast-path: verify JWT signature and location locally in ~0.05ms (zero network round-trip)
+  // Fast cryptographic verification (~0.1ms) checking HS256, exp, and location on every request
   if (await verifyJwtLocally(token, location)) {
-    verifiedTokenCache.set(cacheKey, now + TOKEN_CACHE_TTL_MS);
     return true;
   }
 
-  // Fallback for tokens without location claim in payload (e.g. test tokens with only { id })
+  // Fallback for tokens without location claim in payload (e.g. legacy/test tokens with only { id })
+  const cacheKey = `${location}:${token}`;
   const existingPromise = inFlightAuth.get(cacheKey);
   if (existingPromise) return existingPromise;
 
@@ -61,12 +56,9 @@ async function verifyToken(location: string, token: string): Promise<boolean> {
         cache: 'no-store',
         signal: AbortSignal.timeout(5000),
       });
+      if (!response.ok) return false;
       const result = await response.json();
-      const ok = response.ok && result.data?.location === location;
-      if (ok) {
-        verifiedTokenCache.set(cacheKey, Date.now() + TOKEN_CACHE_TTL_MS);
-      }
-      return ok;
+      return result?.data?.location === location;
     } catch {
       return false;
     } finally {
@@ -82,22 +74,33 @@ function applyAdminSecurityHeaders(response: NextResponse) {
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
   return response;
 }
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (path === '/admin') return applyAdminSecurityHeaders(NextResponse.next());
+  const padangToken = request.cookies.get('token_padang')?.value;
+  const painanToken = request.cookies.get('token_painan')?.value;
+
+  if (path === '/admin') {
+    // Redirect already-authenticated admins directly to their branch dashboard
+    if (padangToken && !painanToken && (await verifyToken('padang', padangToken))) {
+      return applyAdminSecurityHeaders(NextResponse.redirect(new URL('/adminPadang', request.url)));
+    }
+    if (painanToken && !padangToken && (await verifyToken('painan', painanToken))) {
+      return applyAdminSecurityHeaders(NextResponse.redirect(new URL('/adminPainan', request.url)));
+    }
+    return applyAdminSecurityHeaders(NextResponse.next());
+  }
+
   if (path === '/admin/login' || path === '/adminPadang/login' || path === '/adminPainan/login') {
     return applyAdminSecurityHeaders(NextResponse.redirect(new URL('/admin', request.url)));
   }
   if (path.startsWith('/admin/')) {
     return applyAdminSecurityHeaders(NextResponse.redirect(new URL(path.replace(/^\/admin/, '/adminPainan'), request.url)));
   }
-
-  const padangToken = request.cookies.get('token_padang')?.value;
-  const painanToken = request.cookies.get('token_painan')?.value;
 
   // Enforce strict single active branch session: reject dual cookies and force clean re-login
   if (padangToken && painanToken) {
@@ -114,13 +117,16 @@ export async function proxy(request: NextRequest) {
   if (!authenticated) {
     return applyAdminSecurityHeaders(NextResponse.redirect(new URL('/admin', request.url)));
   }
-  if (
-    location === 'padang' &&
-    path !== base &&
-    !['rooms', 'facilities', 'packages', 'contact', 'galleries', 'about', 'footer'].some(
+
+  const isPadangAllowedPath =
+    path === base ||
+    ['rooms', 'facilities', 'packages', 'contact', 'galleries', 'news', 'about', 'footer'].some(
       (page) => path === `${base}/${page}`,
-    )
-  ) {
+    ) ||
+    path === `${base}/news/create` ||
+    /^\/adminPadang\/news\/\d+\/edit$/.test(path);
+
+  if (location === 'padang' && !isPadangAllowedPath) {
     return applyAdminSecurityHeaders(NextResponse.redirect(new URL(`${base}/rooms`, request.url)));
   }
   const headers = new Headers(request.headers);
@@ -129,5 +135,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/adminPadang/:path*', '/adminPainan/:path*'],
+  matcher: ['/admin', '/admin/:path*', '/adminPadang', '/adminPadang/:path*', '/adminPainan', '/adminPainan/:path*'],
 };

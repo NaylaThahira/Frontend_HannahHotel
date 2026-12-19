@@ -3,7 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { adminApi, adminFetch, adminLocation } from '@/lib/admin-api';
 import { useState, useEffect } from "react";
-import { Check, FileText, MapPin, Phone, Mail, Link as LinkIcon, Plus, Trash2, ChevronDown, Home, Bed, Image as ImageIcon, Coffee, Info } from "lucide-react";
+import { Check, FileText, MapPin, Phone, Mail, Link as LinkIcon, Plus, Trash2, Home, Bed, Image as ImageIcon, Coffee, Info } from "lucide-react";
+import HannahSelect from '@/components/ui/HannahSelect';
 
 const URL_OPTIONS = [
   { value: "/", label: "Beranda", icon: Home, desc: "Halaman utama website" },
@@ -41,33 +42,30 @@ export default function FooterSettingsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const keys = [
-          aboutKey, addressKey, phoneKey, emailKey, linksKey,
-          'footer_about', 'footer_address', 'footer_phone', 'footer_email', 'footer_links'
-        ].join(',');
+        const keys = [aboutKey, addressKey, phoneKey, emailKey, linksKey].join(',');
         const res = await adminFetch(`${api}/api/settings?keys=${keys}`);
         const data = await res.json();
 
-        let parsedLinks = formData.footer_links;
-        const rawLinks = data[linksKey] ?? data.footer_links;
+        let parsedLinks: { label: string; url: string }[] = [];
+        const rawLinks = data[linksKey];
         if (rawLinks) {
           try {
-            parsedLinks = JSON.parse(rawLinks);
-          } catch (e) {
+            const parsed = JSON.parse(rawLinks);
+            if (Array.isArray(parsed)) parsedLinks = parsed;
+          } catch {
             console.error("Failed to parse footer links");
           }
         }
 
         setFormData({
-          footer_about: data[aboutKey] ?? data.footer_about ?? "",
-          footer_address: data[addressKey] ?? (location === 'padang' ? "" : data.footer_address ?? ""),
-          footer_phone: data[phoneKey] ?? (location === 'padang' ? "" : data.footer_phone ?? ""),
-          footer_email: data[emailKey] ?? data.footer_email ?? "",
+          footer_about: data[aboutKey] ?? "",
+          footer_address: data[addressKey] ?? "",
+          footer_phone: data[phoneKey] ?? "",
+          footer_email: data[emailKey] ?? "",
           footer_links: parsedLinks
         });
       } catch (err) {
@@ -81,6 +79,11 @@ export default function FooterSettingsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const invalidLink = formData.footer_links.find((l) => !l.label.trim() || !l.url.trim());
+    if (invalidLink) {
+      alert("Setiap tautan footer harus memiliki label dan URL tujuan yang valid.");
+      return;
+    }
     setIsSaving(true);
 
     try {
@@ -124,9 +127,10 @@ export default function FooterSettingsPage() {
   };
 
   const handleLinkChange = (index: number, field: 'label' | 'url', value: string) => {
-    const newLinks = [...formData.footer_links];
-    newLinks[index][field] = value;
-    setFormData({ ...formData, footer_links: newLinks });
+    setFormData((prev) => ({
+      ...prev,
+      footer_links: prev.footer_links.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+    }));
   };
 
   if (isLoading) return <div className="p-8 text-center">Memuat pengaturan...</div>;
@@ -193,47 +197,23 @@ export default function FooterSettingsPage() {
                       required
                       className="w-1/3 rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/20 transition-all"
                     />
-                    <div className="relative flex-1">
-                      <div
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm text-gray-700 bg-white cursor-pointer hover:border-gray-400 focus-within:border-mint focus-within:ring-2 focus-within:ring-mint/20 transition-all shadow-sm flex items-center justify-between"
-                        onClick={() => setOpenDropdownIndex(openDropdownIndex === idx ? null : idx)}
-                      >
-                        <span className={link.url ? "text-gray-700" : "text-gray-400"}>
-                          {URL_OPTIONS.find(opt => opt.value === link.url)?.label || "Pilih Halaman Tujuan"}
-                        </span>
-                        <ChevronDown size={18} className={`text-gray-400 transition-transform ${openDropdownIndex === idx ? "rotate-180" : ""}`} />
-                      </div>
-
-                      {openDropdownIndex === idx && (
-                        <div className="absolute z-10 mt-1 w-full rounded-xl border border-gray-100 bg-white shadow-xl overflow-y-auto max-h-60 py-1 animate-in fade-in zoom-in-95 duration-100">
-                          {URL_OPTIONS.map((opt) => {
-                            const Icon = opt.icon;
-                            return (
-                              <div
-                                key={opt.value}
-                                className={`flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-mint/5 transition-colors ${link.url === opt.value ? 'bg-mint/5' : ''}`}
-                                onClick={() => {
-                                  const newLinks = [...formData.footer_links];
-                                  newLinks[idx].url = opt.value;
-
-                                  setFormData({ ...formData, footer_links: newLinks });
-                                  setOpenDropdownIndex(null);
-                                }}
-                              >
-                                <div className={`p-2 rounded-lg ${link.url === opt.value ? 'bg-mint text-white shadow-sm' : 'bg-gray-50 text-gray-400 border border-gray-100'}`}>
-                                  <Icon size={16} />
-                                </div>
-                                <div>
-                                  <div className={`text-sm font-semibold ${link.url === opt.value ? 'text-primary' : 'text-gray-700'}`}>{opt.label}</div>
-                                  <div className="text-xs text-gray-400 mt-0.5">{opt.desc}</div>
-                                </div>
-                                {link.url === opt.value && <Check size={18} className="text-mint ml-auto" />}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
+                    <HannahSelect
+                      ariaLabel="Pilih halaman tujuan tautan footer"
+                      className="flex-1"
+                      placeholder="Pilih Halaman Tujuan"
+                      value={link.url}
+                      onChange={(nextUrl) => {
+                        const newLinks = [...formData.footer_links];
+                        newLinks[idx] = { ...newLinks[idx], url: nextUrl };
+                        setFormData({ ...formData, footer_links: newLinks });
+                      }}
+                      options={URL_OPTIONS.map((opt) => ({
+                        value: opt.value,
+                        label: opt.label,
+                        description: opt.desc,
+                        icon: opt.icon,
+                      }))}
+                    />
                     <button
                       type="button"
                       onClick={() => handleRemoveLink(idx)}

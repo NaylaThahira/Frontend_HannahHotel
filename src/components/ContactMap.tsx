@@ -23,6 +23,7 @@ export default function ContactMap({
   return (
     <Map
       key={location}
+      theme="light"
       center={[longitude, latitude]}
       zoom={15.5}
       className="absolute inset-0 h-full w-full"

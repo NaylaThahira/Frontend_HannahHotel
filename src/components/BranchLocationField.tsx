@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Building2, Lock, MapPin } from 'lucide-react';
+import { Building2, MapPin } from 'lucide-react';
 import { type HotelBranch } from '@/lib/branches';
 import { API_URL } from '@/lib/api';
 
@@ -23,7 +23,7 @@ export function BranchSelector({
       ? 'padang'
       : 'painan';
   const branchName = activeLocation === 'padang'
-    ? "Hannah Hotel Syari'ah Padang"
+    ? "Hannah Guest House Syari'ah"
     : "Hannah Hotel Syari'ah Painan";
   const selected = branches.find((branch) => branch.id === activeLocation);
 
@@ -32,10 +32,6 @@ export function BranchSelector({
       <div className="flex items-center justify-between">
         <span className="block text-sm font-semibold text-primary">
           Lokasi Cabang Hotel
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-mint/25 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-          <Lock size={11} />
-          Cabang Aktif
         </span>
       </div>
       <div

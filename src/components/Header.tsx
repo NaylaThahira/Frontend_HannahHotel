@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import Brand from './Brand'
+import HannahSelect from './ui/HannahSelect'
 import { ChevronDown, MapPin } from 'lucide-react'
+import type { BranchLogos } from '@/lib/branches'
 
 type NavItem = {
   label: string
@@ -26,11 +28,12 @@ function buildNavigation(branchPrefix: string): NavItem[] {
       ],
     },
     { label: 'Galeri', href: `${branchPrefix}/gallery` },
+    { label: 'Berita', href: `${branchPrefix}/berita` },
     { label: 'Kontak', href: `${branchPrefix}/contact` },
   ]
 }
 
-export default function Header() {
+export default function Header({ branchLogos }: { branchLogos?: BranchLogos }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const [storedBranch, setStoredBranch] = useState<'padang' | 'painan'>('painan')
@@ -59,7 +62,7 @@ export default function Header() {
     }
   }, [pathBranch])
 
-  // Sembunyikan Header standar pada halaman Portal Utama (/) karena menggunakan UI gaya Ayana
+  // Sembunyikan Header standar pada halaman Portal Utama (/) karena menggunakan UI HannahPortal
   if (pathname === '/') {
     return null
   }
@@ -75,7 +78,7 @@ export default function Header() {
     // Keep the current section; individual room/package IDs belong to one branch.
     const section = pathBranch ? pathname?.split('/')[2] : ''
     const destination = section === 'packages' ? 'facilities' : section
-    const supportedSections = ['rooms', 'facilities', 'gallery', 'contact', 'sejarah', 'visi-misi']
+    const supportedSections = ['rooms', 'facilities', 'gallery', 'berita', 'contact', 'sejarah', 'visi-misi']
     const suffix = destination && supportedSections.includes(destination) ? `/${destination}` : ''
     setMenuOpen(false)
     setOpenDropdown(null)
@@ -110,7 +113,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-gradient-to-r from-primary to-[#003119] shadow-sm">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
         <div className="flex flex-1 items-center gap-3">
-          <Brand href={branchPrefix} />
+          <Brand href={branchPrefix} branch={activeBranch} customLogoUrl={branchLogos?.[activeBranch]} />
         </div>
 
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigasi utama">
@@ -120,23 +123,42 @@ export default function Header() {
             if (item.subItems) {
               return (
                 <div key={item.label} className="group relative">
-                  <div className={`flex cursor-pointer items-center gap-1 ${navClass({ isActive: isMatch })}`}>
+                  <button
+                    type="button"
+                    aria-haspopup="true"
+                    className={`flex cursor-pointer items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-peach ${navClass({ isActive: isMatch })}`}
+                  >
                     {item.label}
-                    <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180" />
-                  </div>
-                  {/* Dropdown Menu Desktop */}
-                  <div className="invisible absolute left-0 top-[calc(100%+0.5rem)] w-48 origin-top-left -translate-y-2 scale-95 rounded-md bg-white p-1.5 opacity-0 shadow-xl ring-1 ring-black/5 transition-all duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100">
-                    <div className="flex flex-col">
-                      {item.subItems.map((subItem) => (
-                        <Link
-                          key={subItem.label}
-                          href={subItem.href}
-                          prefetch={false}
-                          className="block rounded-md px-4 py-2.5 text-sm font-semibold text-ink/80 transition-all hover:bg-cream hover:pl-5 hover:text-orange"
-                        >
-                          {subItem.label}
-                        </Link>
-                      ))}
+                    <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" aria-hidden="true" />
+                  </button>
+                  {/* Dropdown Menu Desktop (accessible via hover & keyboard focus-within) */}
+                  <div className="invisible absolute left-0 top-[calc(100%+0.6rem)] w-56 origin-top-left -translate-y-2 scale-95 rounded-xl border border-primary/15 bg-white p-1.5 opacity-0 shadow-[0_18px_40px_rgba(0,40,20,0.16)] ring-1 ring-primary/5 transition-all duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:opacity-100">
+                    <div className="border-b border-primary/10 px-3 pb-2 pt-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-orange">
+                        {item.label}
+                      </p>
+                    </div>
+                    <div className="mt-1.5 flex flex-col gap-0.5">
+                      {item.subItems.map((subItem) => {
+                        const isSubActive = pathname?.startsWith(subItem.href)
+                        return (
+                          <Link
+                            key={subItem.label}
+                            href={subItem.href}
+                            prefetch={false}
+                            className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-all duration-150 ${
+                              isSubActive
+                                ? 'bg-primary/[0.08] font-semibold text-primary'
+                                : 'font-medium text-ink/85 hover:bg-cream hover:pl-4 hover:text-primary focus-visible:bg-cream focus-visible:text-primary'
+                            }`}
+                          >
+                            <span>{subItem.label}</span>
+                            {isSubActive && (
+                              <span aria-hidden="true" className="size-1.5 rounded-full bg-orange" />
+                            )}
+                          </Link>
+                        )
+                      })}
                     </div>
                   </div>
                 </div>
@@ -152,25 +174,38 @@ export default function Header() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end gap-3">
-          <div className="relative inline-flex items-center rounded-full border border-white/15 bg-white/10 text-peach">
-            <MapPin aria-hidden="true" className="pointer-events-none absolute left-3 size-3.5" />
-            <select
-              aria-label="Pilih cabang hotel"
-              value={activeBranch}
-              onChange={event => switchBranch(event.target.value)}
-              className="cursor-pointer appearance-none rounded-full bg-transparent py-2 pl-8 pr-8 text-xs font-semibold tracking-wider outline-none focus-visible:ring-2 focus-visible:ring-peach"
-            >
-              <option value="painan" className="bg-white text-ink">Painan</option>
-              <option value="padang" className="bg-white text-ink">Padang</option>
-            </select>
-            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 size-3.5" />
-          </div>
+          <HannahSelect
+            id="branch-switcher"
+            name="branch"
+            ariaLabel="Pilih cabang hotel"
+            variant="header"
+            align="right"
+            headerLabel="Pilih Cabang"
+            leadingIcon={MapPin}
+            value={activeBranch}
+            onChange={switchBranch}
+            options={[
+              {
+                value: 'painan',
+                label: 'Painan',
+                description: "Hannah Hotel Syari'ah Painan",
+                icon: MapPin,
+              },
+              {
+                value: 'padang',
+                label: 'Padang',
+                description: "Hannah Guest House Syari'ah",
+                icon: MapPin,
+              },
+            ]}
+          />
 
           <button
             type="button"
             className="grid size-11 place-items-center rounded-md border border-white/20 bg-white/5 text-white backdrop-blur-sm transition-all hover:bg-white/10 lg:hidden"
-            aria-label="Buka menu navigasi"
+            aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
             onClick={() => setMenuOpen((open) => !open)}
           >
             <div className="relative h-4 w-5">
@@ -196,6 +231,7 @@ export default function Header() {
 
       {menuOpen && (
         <nav
+          id="mobile-nav"
           className="border-t border-white/10 bg-gradient-to-b from-[#003119] to-primary px-5 pb-6 pt-3 lg:hidden"
           aria-label="Navigasi mobile"
         >
@@ -215,6 +251,8 @@ export default function Header() {
                 return (
                   <div key={item.label} className="flex flex-col">
                     <button
+                      type="button"
+                      aria-expanded={isOpen}
                       onClick={() => setOpenDropdown(isOpen ? null : item.label)}
                       className="flex w-full items-center justify-between border-b border-white/10 py-3 text-left text-sm font-semibold text-white/85 transition-colors hover:text-peach"
                     >

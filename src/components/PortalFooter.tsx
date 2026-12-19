@@ -3,8 +3,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Mail } from 'lucide-react'
-import logoNavbar from '@/assets/logo/logo-navbar.svg'
-import { type HotelBranch } from '@/lib/branches'
+import hannahGroupLogo from '@/assets/logo/hannah-group-light.svg'
+import { getBranchBrandName, type HotelBranch } from '@/lib/branches'
 import { normalizeWhatsApp } from '@/lib/home-actions'
 import { useBranchTransition } from './BranchTransitionLoader'
 
@@ -34,7 +34,7 @@ export default function PortalFooter({ branches = [], contact }: PortalFooterPro
     .filter((id) => branches.length === 0 || branches.some((b) => b.id === id))
     .map((id) => ({
       id,
-      label: id === 'padang' ? 'Cabang Padang' : 'Cabang Painan',
+      label: getBranchBrandName(id, 'withCity'),
     }))
 
   const padangWa = contact?.padangWhatsapp ? normalizeWhatsApp(contact.padangWhatsapp) : ''
@@ -45,23 +45,23 @@ export default function PortalFooter({ branches = [], contact }: PortalFooterPro
 
   return (
     <footer
-      aria-label="Footer Portal Hannah Hotel"
+      aria-label="Footer Portal Hannah Group"
       className="border-t border-mint/15 bg-gradient-to-br from-primary to-[#002814] px-5 py-10 text-center text-white sm:px-8 sm:py-12"
     >
       <div className="mx-auto flex max-w-4xl flex-col items-center">
-        {/* 1. Compact Centered Brand Logo */}
+        {/* 1. Compact Centered Hannah Group SVG Logo */}
         <div className="pointer-events-none flex select-none flex-col items-center">
           <Image
-            src={logoNavbar}
-            alt="Hannah Hotel Syari'ah"
-            className="h-12 w-auto object-contain sm:h-14"
+            src={hannahGroupLogo}
+            alt="Hannah Group"
+            className="h-14 w-auto object-contain sm:h-16"
           />
         </div>
 
         {/* 2. Real Active Branch Links */}
         {branchLinks.length > 0 && (
           <nav
-            aria-label="Navigasi cabang hotel"
+            aria-label="Navigasi cabang Hannah Group"
             className="mt-5 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-xs font-semibold tracking-wide text-white/95 sm:text-sm"
           >
             {branchLinks.map((branch) => (
@@ -118,11 +118,10 @@ export default function PortalFooter({ branches = [], contact }: PortalFooterPro
         )}
 
         {/* 4. Compact Copyright */}
-        <p className="mt-6 w-full max-w-xs border-t border-white/10 pt-4 text-[11px] uppercase tracking-[0.18em] text-white/55">
-          &copy; {new Date().getFullYear()} HANNAH HOTEL SYARI&apos;AH
+        <p className="mt-6 w-full max-w-xs border-t border-white/10 pt-4 text-[11px] uppercase tracking-[0.18em] text-white/60">
+          &copy; 2026 HANNAH GROUP
         </p>
       </div>
     </footer>
   )
 }
-

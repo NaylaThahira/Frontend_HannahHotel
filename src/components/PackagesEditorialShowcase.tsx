@@ -250,7 +250,7 @@ function EditorialCategorySection({
                 <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3 sm:inset-x-6 sm:bottom-5">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/80">
-                      Pratinjau Visual • {group.name}
+                      {group.name}
                     </p>
                     <p className="font-display text-lg font-semibold text-white sm:text-2xl">
                       {currentSlide ? currentSlide.alt : group.leadItem.name}
@@ -468,14 +468,17 @@ export default function PackagesEditorialShowcase({
   branchLabel,
   packages,
   categoryCopyOverrides,
+  whatsappPhone,
   onSwitchToFacilities,
 }: {
   branch: 'padang' | 'painan'
   branchLabel: string
   packages: PackageItem[]
   categoryCopyOverrides?: CategorySalesCopyOverrides
+  whatsappPhone?: string
   onSwitchToFacilities: () => void
 }) {
+  const resolvedWhatsapp = whatsappPhone || getBranchWhatsApp(branch)
   const groups = useMemo(() => buildCategoryGroups(packages), [packages])
 
   const handleJumpToCategory = (group: CategoryGroup) => {
@@ -511,7 +514,7 @@ export default function PackagesEditorialShowcase({
               Lihat Fasilitas Hotel {branchLabel}
             </button>
             <a
-              href={`https://wa.me/${getBranchWhatsApp(branch)}`}
+              href={`https://wa.me/${resolvedWhatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#003d1f]"
@@ -524,7 +527,8 @@ export default function PackagesEditorialShowcase({
     )
   }
 
-  const waConsultationText = `Halo Hannah Hotel Syari'ah ${branchLabel}, saya ingin berkonsultasi mengenai pilihan paket yang tersedia.`
+  const brandName = branchLabel.toLowerCase() === 'padang' ? "Hannah Guest House Syari'ah" : `Hannah Hotel Syari'ah ${branchLabel}`
+  const waConsultationText = `Halo ${brandName}, saya ingin berkonsultasi mengenai pilihan paket yang tersedia.`
 
   return (
     <MotionConfig reducedMotion="never">
@@ -539,7 +543,7 @@ export default function PackagesEditorialShowcase({
               className="order-2 lg:order-1 lg:col-span-5"
             >
               <p className="text-sm leading-7 text-secondary sm:text-[15px]">
-                Temukan rangkaian paket terkurasi di Hannah Hotel Syari&apos;ah {branchLabel} — mulai dari ruang rapat representatif, arisan &amp; jamuan keluarga, hingga paket acara spesial yang disiapkan secara profesional.
+                Pilihan paket di {brandName}, mulai dari ruang rapat, arisan dan kumpul keluarga, hingga acara spesial bersama orang terdekat.
               </p>
             </motion.div>
 
@@ -550,7 +554,7 @@ export default function PackagesEditorialShowcase({
               className="order-1 lg:order-2 lg:col-span-6 lg:col-start-7 lg:text-right"
             >
               <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-orange">
-                Kurasi Paket • Cabang {branchLabel}
+                Pilihan Paket {branchLabel}
               </p>
               <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-primary sm:text-4xl lg:text-[42px]">
                 Penawaran Paket untuk Setiap Momen Istimewa
@@ -645,7 +649,7 @@ export default function PackagesEditorialShowcase({
               </p>
             </div>
             <a
-              href={`https://wa.me/${getBranchWhatsApp(branch)}?text=${encodeURIComponent(waConsultationText)}`}
+              href={`https://wa.me/${resolvedWhatsapp}?text=${encodeURIComponent(waConsultationText)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg border border-primary/20 bg-primary px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#003d1f]"

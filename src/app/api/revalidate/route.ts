@@ -1,6 +1,20 @@
 import crypto from 'node:crypto';
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
+
+const ALLOWED_TAGS = new Set([
+  'settings',
+  'branches',
+  'rooms',
+  'facilities',
+  'packages',
+  'galleries',
+  'galleries-padang',
+  'galleries-painan',
+  'news',
+  'news-padang',
+  'news-painan',
+]);
 
 function getRevalidateSecret(): string | null {
   const secret = process.env.REVALIDATE_SECRET;
@@ -23,26 +37,33 @@ export async function POST(req: NextRequest) {
   const expectedSecret = getRevalidateSecret();
   const secret = req.headers.get('x-revalidate-secret');
   if (!isSecretValid(secret, expectedSecret)) {
-    return NextResponse.json({ message: 'Invalid secret' }, { status: 401 });
+    return NextResponse.json(
+      { message: 'Invalid secret' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 
-  let body: { tags?: string[]; paths?: string[] } = {};
+  let body: { tags?: unknown } = {};
   try {
     body = await req.json();
   } catch {
     body = {};
   }
 
-  const tags = Array.isArray(body.tags) && body.tags.length > 0
-    ? body.tags
-    : ['settings', 'branches', 'rooms', 'facilities', 'packages', 'galleries'];
+  const requestedTags = Array.isArray(body.tags)
+    ? body.tags.filter((t): t is string => typeof t === 'string' && ALLOWED_TAGS.has(t))
+    : [];
+
+  const tags = requestedTags.length > 0
+    ? Array.from(new Set(requestedTags))
+    : ['settings', 'branches', 'rooms', 'facilities', 'packages', 'galleries', 'news'];
 
   for (const tag of tags) {
     revalidateTag(tag, { expire: 0 });
   }
 
-  revalidatePath('/', 'layout');
-
-  return NextResponse.json({ revalidated: true, tags, now: Date.now() });
+  return NextResponse.json(
+    { revalidated: true, tags, now: Date.now() },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
-
