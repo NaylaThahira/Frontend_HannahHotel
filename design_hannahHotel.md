@@ -148,7 +148,7 @@
 
 ### 5.9 Footer (Public)
 
-- Background hijau tua, multi-kolom (logo+deskripsi, links, kontak, opsional newsletter).
+- Background hijau tua, multi-kolom (logo+deskripsi, links, kontak).
 - Divider tipis sebelum copyright bar.
 - Teks copyright kecil, warna `color-text-on-green-muted`.
 

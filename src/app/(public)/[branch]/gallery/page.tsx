@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
-import { SERVER_API_URL, resolveImageUrl } from '@/lib/api'
+import { PhotoViewer, PhotoGrid } from '@/components/PhotoViewer'
+import { SERVER_API_URL } from '@/lib/api'
 import { isValidBranch } from '@/lib/branches'
 
 async function getGalleries(branch: 'padang' | 'painan') {
@@ -41,6 +41,7 @@ export default async function FullGalleryPage({
   }
 
   const [galleryImages, settingsData] = await Promise.all([getGalleries(branch), getSettings()])
+  const photos = galleryImages.filter((image: { imageUrl?: string }) => !!image.imageUrl).map((image: { imageUrl: string; title: string }) => ({ src: image.imageUrl, title: image.title }))
   const branchLabel = branch === 'padang' ? 'Padang' : 'Painan'
   const subtitleKey = branch === 'padang' ? 'galleries_subtitle_padang' : 'galleries_subtitle'
   const galleriesSubtitle =
@@ -72,34 +73,9 @@ export default async function FullGalleryPage({
             Belum ada foto yang ditambahkan ke galeri cabang {branchLabel}.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {galleryImages.map((img: any, index: number) => (
-              <div
-                key={img.id}
-                className="group relative aspect-square w-full overflow-hidden rounded-xl bg-gray-100 shadow-md"
-              >
-                <div className="relative h-full overflow-hidden bg-[#e5e2e1]">
-                  {img.imageUrl ? (
-                    <Image
-                      src={resolveImageUrl(img.imageUrl)}
-                      alt={img.title}
-                      fill
-                      loading={index < 4 ? 'eager' : 'lazy'}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-gray-500">No Image</div>
-                  )}
-                </div>
-                <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <div className="translate-y-4 transform p-5 transition-transform duration-300 group-hover:translate-y-0">
-                    <h3 className="text-lg font-bold text-white shadow-sm">{img.title}</h3>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <PhotoViewer photos={photos}>
+            <PhotoGrid photos={photos} square className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" />
+          </PhotoViewer>
         )}
       </div>
     </main>

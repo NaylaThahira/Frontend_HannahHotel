@@ -25,7 +25,6 @@ export default function FooterSettingsPage() {
   const phoneKey = `footer_phone${suffix}`;
   const emailKey = `footer_email${suffix}`;
   const linksKey = `footer_links${suffix}`;
-  const newsletterKey = `footer_show_newsletter${suffix}`;
 
   const [formData, setFormData] = useState({
     footer_about: "",
@@ -37,8 +36,7 @@ export default function FooterSettingsPage() {
       { label: "Katalog Kamar", url: "/rooms" },
       { label: "Fasilitas", url: "/facilities" },
       { label: "Tentang Kami", url: "/#about" }
-    ],
-    footer_show_newsletter: true
+    ]
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -49,8 +47,8 @@ export default function FooterSettingsPage() {
     const fetchSettings = async () => {
       try {
         const keys = [
-          aboutKey, addressKey, phoneKey, emailKey, linksKey, newsletterKey,
-          'footer_about', 'footer_address', 'footer_phone', 'footer_email', 'footer_links', 'footer_show_newsletter'
+          aboutKey, addressKey, phoneKey, emailKey, linksKey,
+          'footer_about', 'footer_address', 'footer_phone', 'footer_email', 'footer_links'
         ].join(',');
         const res = await adminFetch(`${api}/api/settings?keys=${keys}`);
         const data = await res.json();
@@ -65,14 +63,12 @@ export default function FooterSettingsPage() {
           }
         }
 
-        const rawNewsletter = data[newsletterKey] ?? data.footer_show_newsletter;
         setFormData({
           footer_about: data[aboutKey] ?? data.footer_about ?? "",
           footer_address: data[addressKey] ?? (location === 'padang' ? "" : data.footer_address ?? ""),
           footer_phone: data[phoneKey] ?? (location === 'padang' ? "" : data.footer_phone ?? ""),
           footer_email: data[emailKey] ?? data.footer_email ?? "",
-          footer_links: parsedLinks,
-          footer_show_newsletter: rawNewsletter === "false" ? false : true
+          footer_links: parsedLinks
         });
       } catch (err) {
         console.error(err);
@@ -93,8 +89,7 @@ export default function FooterSettingsPage() {
         [addressKey]: formData.footer_address,
         [phoneKey]: formData.footer_phone,
         [emailKey]: formData.footer_email,
-        [linksKey]: JSON.stringify(formData.footer_links),
-        [newsletterKey]: formData.footer_show_newsletter.toString()
+        [linksKey]: JSON.stringify(formData.footer_links)
       };
 
       const res = await adminFetch(`${api}/api/settings`, {
@@ -167,34 +162,6 @@ export default function FooterSettingsPage() {
                   className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/20 transition-all"
                   placeholder={`Kenyamanan Islami di jantung Kota ${label}...`}
                 />
-              </div>
-            </div>
-
-            {/* Newsletter Toggle Section */}
-            <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden transition-shadow hover:shadow-md">
-              <div className="border-b border-gray-100 bg-gray-50/50 px-6 py-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Mail className="h-5 w-5 text-orange" />
-                  <h3 className="font-semibold text-gray-900">Formulir Newsletter</h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, footer_show_newsletter: !formData.footer_show_newsletter })}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-mint focus:ring-offset-2 ${formData.footer_show_newsletter ? 'bg-mint' : 'bg-gray-200'
-                    }`}
-                  role="switch"
-                  aria-checked={formData.footer_show_newsletter}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.footer_show_newsletter ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                  />
-                </button>
-              </div>
-              <div className="p-6">
-                <p className="text-sm text-gray-500">
-                  Aktifkan ini jika Anda ingin pengunjung dapat berlangganan newsletter (buletin). Jika dinonaktifkan, kolom isian email pada footer akan disembunyikan.
-                </p>
               </div>
             </div>
 

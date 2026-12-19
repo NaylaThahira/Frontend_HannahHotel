@@ -57,7 +57,7 @@ export default async function RoomsListing({ location }: { location?: 'padang' |
                   {branchRooms.map((room: any, index: number) => (
                     <article
                       key={room.id}
-                      className="group overflow-hidden rounded-lg border border-[#e5e2e1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                      className="group relative overflow-hidden rounded-lg border border-[#e5e2e1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
                     >
                       <div className="relative h-72 overflow-hidden bg-[#e5e2e1]">
                         {room.imageUrl ? (
@@ -105,7 +105,8 @@ export default async function RoomsListing({ location }: { location?: 'padang' |
                               : `/${room.location || 'painan'}/rooms/${room.id}`
                           }
                           prefetch={false}
-                          className="mt-6 flex w-full items-center justify-center rounded-sm border border-primary px-5 py-3 text-sm font-bold tracking-wide text-primary transition hover:bg-primary hover:text-white"
+                          aria-label={`Lihat detail kamar ${room.name}`}
+                          className="after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-orange mt-6 flex w-full items-center justify-center rounded-sm border border-primary px-5 py-3 text-sm font-bold tracking-wide text-primary transition hover:bg-primary hover:text-white"
                         >
                           Lihat Detail
                         </Link>

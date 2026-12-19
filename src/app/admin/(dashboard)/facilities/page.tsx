@@ -355,7 +355,7 @@ export default function FacilityManagementPage() {
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                   required
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-mint focus:outline-none focus:ring-1 focus:ring-mint"
-                  placeholder="Contoh: Mushola Syari'ah"
+                  placeholder="Contoh: Musholla"
                 />
               </div>
 

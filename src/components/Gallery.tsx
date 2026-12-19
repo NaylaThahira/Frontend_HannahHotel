@@ -1,6 +1,5 @@
-import Image from 'next/image'
+import { PhotoViewer, PhotoGrid } from '@/components/PhotoViewer'
 import Link from 'next/link'
-import { resolveImageUrl } from '@/lib/api'
 
 export type GalleryItem = {
   id: number
@@ -15,7 +14,8 @@ export default function Gallery({
   images?: GalleryItem[]
   activeBranch?: 'padang' | 'painan'
 }) {
-  const galleryImages = images.slice(0, 6)
+  const galleryImages = images.filter(image => !!image.imageUrl).slice(0, 6)
+  const photos = galleryImages.map(image => ({ src: image.imageUrl!, title: image.title }))
   const galleryHref = activeBranch ? `/${activeBranch}/gallery` : '/gallery'
   const branchLabel = activeBranch === 'padang' ? 'Padang' : activeBranch === 'painan' ? 'Painan' : ''
 
@@ -48,32 +48,9 @@ export default function Gallery({
             Koleksi foto galeri untuk wilayah {branchLabel || 'ini'} akan segera hadir.
           </div>
         ) : (
-          <div className="grid w-full max-w-[1072px] grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-            {galleryImages.map((img, index) => (
-              <div
-                key={img.id}
-                className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-100 shadow-md"
-              >
-                {img.imageUrl ? (
-                  <Image
-                    src={resolveImageUrl(img.imageUrl)}
-                    alt={img.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    loading={index < 3 ? 'eager' : 'lazy'}
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-gray-500">No Image</div>
-                )}
-                <div className="absolute inset-0 flex items-end bg-linear-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <div className="p-4">
-                    <h3 className="text-sm font-semibold tracking-[0.7px] text-white">{img.title}</h3>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <PhotoViewer photos={photos}>
+            <PhotoGrid photos={photos} className="grid w-full max-w-[1072px] grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3" />
+          </PhotoViewer>
         )}
 
         {/* Lihat Selengkapnya */}

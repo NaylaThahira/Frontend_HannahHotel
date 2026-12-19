@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import Brand from './Brand'
 import { ChevronDown, MapPin } from 'lucide-react'
 
@@ -35,6 +35,7 @@ export default function Header() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const [storedBranch, setStoredBranch] = useState<'padang' | 'painan'>('painan')
   const pathname = usePathname()
+  const router = useRouter()
 
   const pathBranch: 'padang' | 'painan' | null = pathname?.startsWith('/padang')
     ? 'padang'
@@ -67,6 +68,19 @@ export default function Header() {
   const branchPrefix = `/${activeBranch}`
   const branchLabel = activeBranch === 'padang' ? 'Padang' : 'Painan'
   const navigation = buildNavigation(branchPrefix)
+
+  const switchBranch = (branch: string) => {
+    if (branch !== 'padang' && branch !== 'painan') return
+    if (branch === activeBranch) return
+    // Keep the current section; individual room/package IDs belong to one branch.
+    const section = pathBranch ? pathname?.split('/')[2] : ''
+    const destination = section === 'packages' ? 'facilities' : section
+    const supportedSections = ['rooms', 'facilities', 'gallery', 'contact', 'sejarah', 'visi-misi']
+    const suffix = destination && supportedSections.includes(destination) ? `/${destination}` : ''
+    setMenuOpen(false)
+    setOpenDropdown(null)
+    router.push(`/${branch}${suffix}`)
+  }
 
   const isNavItemActive = (item: NavItem) => {
     if (!pathname || item.href.includes('#')) {
@@ -138,13 +152,19 @@ export default function Header() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end gap-3">
-          <span
-            className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wider text-peach sm:inline-flex"
-            aria-label={`Wilayah aktif: ${branchLabel}`}
-          >
-            <MapPin className="size-3.5" />
-            {branchLabel}
-          </span>
+          <div className="relative inline-flex items-center rounded-full border border-white/15 bg-white/10 text-peach">
+            <MapPin aria-hidden="true" className="pointer-events-none absolute left-3 size-3.5" />
+            <select
+              aria-label="Pilih cabang hotel"
+              value={activeBranch}
+              onChange={event => switchBranch(event.target.value)}
+              className="cursor-pointer appearance-none rounded-full bg-transparent py-2 pl-8 pr-8 text-xs font-semibold tracking-wider outline-none focus-visible:ring-2 focus-visible:ring-peach"
+            >
+              <option value="painan" className="bg-white text-ink">Painan</option>
+              <option value="padang" className="bg-white text-ink">Padang</option>
+            </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 size-3.5" />
+          </div>
 
           <button
             type="button"

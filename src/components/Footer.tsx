@@ -59,15 +59,14 @@ export default function Footer({ initialSettings = {} }: { initialSettings?: Rec
     footer_address: (isPadang ? initialSettings.footer_address_padang : initialSettings.footer_address) || (isPadang ? "Padang, Sumatera Barat" : "Jl. Ilyas Yakub, Painan"),
     footer_phone: (isPadang ? initialSettings.footer_phone_padang : initialSettings.footer_phone) || initialSettings.footer_phone || "0811 6617 717",
     footer_email: (isPadang ? initialSettings.footer_email_padang : initialSettings.footer_email) || initialSettings.footer_email || "",
-    footer_links: branchLinks,
-    footer_show_newsletter: (isPadang ? initialSettings.footer_show_newsletter_padang : initialSettings.footer_show_newsletter) === "false" ? false : true
+    footer_links: branchLinks
   };
 
   const contactEmail = settings.footer_email.trim();
 
   return (
     <footer className="bg-gradient-to-br from-primary to-[#002814] text-white">
-      <div className={`mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 md:grid-cols-2 lg:px-12 ${settings.footer_show_newsletter ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 md:grid-cols-2 lg:px-12 lg:grid-cols-3">
         <div id="about"><Brand href={activeBranch ? `/${activeBranch}` : '/'} /><p className="mt-5 max-w-xs text-sm leading-6 text-white/70">{settings.footer_about}</p></div>
         <div>
           <h3 className="text-sm font-bold uppercase tracking-widest text-mint">Tautan Cepat</h3>
@@ -87,13 +86,6 @@ export default function Footer({ initialSettings = {} }: { initialSettings?: Rec
             <li><a className="hover:text-peach" href={contactEmail ? `mailto:${contactEmail}` : 'https://www.hannahhotelsyariah.com'}>{contactEmail || 'www.hannahhotelsyariah.com'}</a></li>
           </ul>
         </div>
-        {settings.footer_show_newsletter && (
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-widest text-mint">Newsletter</h3>
-            <p className="mt-5 text-sm leading-6 text-white/75">Dapatkan penawaran dan promo terbaru.</p>
-            <form className="mt-4 flex" onSubmit={(event) => event.preventDefault()}><label htmlFor="newsletter-email" className="sr-only">Alamat email</label><input id="newsletter-email" type="email" placeholder="Alamat email" className="min-w-0 flex-1 rounded-l-sm bg-white px-3 py-2.5 text-sm text-ink outline-none placeholder:text-secondary/60 focus:ring-2 focus:ring-mint" /><button type="submit" className="rounded-r-sm bg-orange px-4 text-sm font-bold text-orange-ink hover:bg-[#ffab6b]">Kirim</button></form>
-          </div>
-        )}
       </div>
       <div className="border-t border-mint/10 px-5 py-6 text-center text-sm text-white/50">&copy; {new Date().getFullYear()} Hannah Hotel Syari&apos;ah. Seluruh hak cipta dilindungi.</div>
     </footer>

@@ -528,7 +528,7 @@ export default function PackagesEditorialShowcase({
 
   return (
     <MotionConfig reducedMotion="never">
-      <div className="bg-[#F6F3EC] text-ink" data-testid="packages-editorial-showcase">
+      <div className="bg-cream text-ink" data-testid="packages-editorial-showcase">
         {/* 1. Editorial Asymmetric Intro Block */}
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
@@ -560,7 +560,7 @@ export default function PackagesEditorialShowcase({
         </div>
 
         {/* 2. Quick-Jump Category Overview Cards */}
-        <div className="border-t border-[#E2DACB] bg-[#F2EDE3]/70 py-10 sm:py-12">
+        <div className="border-t border-[#E2DACB] bg-cream py-10 sm:py-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="text-center">
               <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-secondary/75">
@@ -634,7 +634,7 @@ export default function PackagesEditorialShowcase({
         ))}
 
         {/* 4. Bottom Minimalist Consultation CTA */}
-        <div className="border-t border-[#DCD5C7] bg-[#EFEAE0]/80 px-4 py-12 sm:px-6 lg:px-8">
+        <div className="border-t border-[#DCD5C7] bg-cream px-4 py-12 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-orange">

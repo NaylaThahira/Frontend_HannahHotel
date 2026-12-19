@@ -54,7 +54,7 @@ export default function FacilitiesPackagesTabs({
   }
 
   return (
-    <section className={activeTab === 'packages' ? 'bg-[#F6F3EC] pt-10 sm:pt-12' : 'bg-cream px-4 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-12 lg:px-8'}>
+    <section className={activeTab === 'packages' ? 'bg-cream pt-10 sm:pt-12' : 'bg-cream px-4 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-12 lg:px-8'}>
       {/* Segmented Tab Switcher */}
       <div className={activeTab === 'packages' ? 'px-4 sm:px-6 lg:px-8' : ''}>
         <div

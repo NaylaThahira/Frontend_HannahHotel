@@ -168,7 +168,7 @@ export default function ContactContent({
                   rel="noopener noreferrer"
                   className="inline-flex min-h-10 items-center justify-center rounded-xl bg-orange px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-105"
                 >
-                  Telepon sekarang
+                  Hubungi Sekarang
                 </a>
               )}
               <a

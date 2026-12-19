@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { PhotoViewer, PhotoButton, PhotoGrid } from '@/components/PhotoViewer'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Check, Wifi, Tv, Wind, Coffee, Droplets, Bed, Thermometer, Car, Utensils, CigaretteOff } from 'lucide-react'
@@ -95,11 +96,14 @@ export default async function RoomDetailPage({
       ? room.facilities.map((f: RoomFacility | string) => (typeof f === 'string' ? { name: f, icon: 'Check' } : f))
       : []
 
-  const detailImages = Array.isArray(room.detailImageUrls)
-    ? room.detailImageUrls.filter((image: string) => !!image)
-    : []
+  const detailImages = Array.from(new Set<string>([
+    room.imageUrl,
+    ...(Array.isArray(room.detailImageUrls) ? room.detailImageUrls : []),
+  ].filter((image): image is string => typeof image === 'string' && !!image)))
+  const photos = detailImages.map((src, index) => ({ src, title: index === 0 ? room.name : room.name + ' detail ' + index }))
 
   return (
+    <PhotoViewer photos={photos}>
     <main className="min-h-screen bg-cream pb-20">
       {/* Hero Image Section */}
       <section className="relative h-[50vh] min-h-100 w-full bg-primary">
@@ -117,12 +121,13 @@ export default async function RoomDetailPage({
             <span className="text-xl text-white/50">No Image Available</span>
           </div>
         )}
-        <div className="absolute inset-0 bg-linear-to-t from-primary/90 to-transparent" />
-        <div className="absolute bottom-0 left-0 w-full p-8 md:p-16">
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-primary/90 to-transparent" />
+        {room.imageUrl && <PhotoButton index={0} title={room.name} className="absolute inset-0" />}
+        <div className="pointer-events-none absolute bottom-0 left-0 w-full p-8 md:p-16">
           <div className="mx-auto max-w-6xl">
             <Link
               href={`/${activeBranch}/rooms`}
-              className="mb-4 inline-block text-sm font-semibold text-cream hover:text-peach"
+              className="pointer-events-auto relative mb-4 inline-block text-sm font-semibold text-cream hover:text-peach"
             >
               Hannah Hotel {activeBranch === 'padang' ? 'Padang' : 'Painan'} / Kamar
             </Link>
@@ -163,22 +168,7 @@ export default async function RoomDetailPage({
             {detailImages.length > 0 && (
               <div className="pt-2">
                 <h3 className="font-display text-xl font-semibold text-primary">Detail Kamar</h3>
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  {detailImages.map((image: string, index: number) => (
-                    <div
-                      key={`${image}-${index}`}
-                      className="group relative h-52 overflow-hidden rounded-xl border border-[#e5e2e1] bg-white shadow-sm"
-                    >
-                      <Image
-                        src={resolveImageUrl(image)}
-                        alt={`${room.name} detail ${index + 1}`}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
-                        className="object-cover transition duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                  ))}
-                </div>
+                <PhotoGrid photos={photos} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" />
               </div>
             )}
           </div>
@@ -212,5 +202,6 @@ export default async function RoomDetailPage({
         </div>
       </section>
     </main>
+    </PhotoViewer>
   )
 }
