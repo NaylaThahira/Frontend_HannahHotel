@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import PageIntro from '@/components/PageIntro'
 import { SERVER_API_URL, resolveImageUrl } from '@/lib/api'
 import { getBranchBrandName } from '@/lib/branches'
@@ -65,19 +66,19 @@ export default async function RoomsListing({ location }: { location?: 'padang' |
                     {`Kamar ${branch === 'padang' ? 'Padang' : 'Painan'} belum tersedia.`}
                   </p>
                 )}
-                <div className="grid gap-8 md:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                   {branchRooms.map((room, index) => (
                     <article
                       key={room.id}
-                      className="group relative overflow-hidden rounded-lg border border-[#e5e2e1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                      className="group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-primary/10 bg-white p-2 shadow-[0_4px_18px_rgba(0,40,20,0.05)] transition duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-[0_12px_30px_rgba(0,40,20,0.10)]"
                     >
-                      <div className="relative h-72 overflow-hidden bg-[#e5e2e1]">
+                      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-primary/5">
                         {room.imageUrl ? (
                           <Image
                             src={resolveImageUrl(room.imageUrl)}
                             alt={room.name}
                             fill
-                            sizes="(max-width: 768px) 100vw, 50vw"
+                            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 360px"
                             loading={index < 2 ? 'eager' : 'lazy'}
                             className="object-cover transition-transform duration-700 group-hover:scale-105"
                           />
@@ -87,46 +88,51 @@ export default async function RoomsListing({ location }: { location?: 'padang' |
                           </div>
                         )}
                       </div>
-                      <div className="p-6 sm:p-7">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h2 className="font-display text-3xl font-semibold text-primary">{room.name}</h2>
-                          {room.price && (
-                            <p className="text-base font-bold text-primary">
-                              {room.price} <span className="text-xs font-medium text-secondary">/ malam</span>
-                            </p>
-                          )}
-                        </div>
+                      <div className="flex flex-1 flex-col px-4 pt-4 pb-3 sm:pb-4">
+                        <h2 className="font-display text-xl leading-tight font-semibold text-primary sm:text-2xl">{room.name}</h2>
                         {room.note && (
                           <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-secondary/70">
                             {room.note}
                           </p>
                         )}
-                        <p className="mt-3 line-clamp-2 leading-7 text-secondary">{room.description}</p>
-                        <ul className="mt-5 flex flex-wrap gap-2" aria-label={`Fasilitas ${room.name}`}>
-                          {(room.facilities || []).map((amenity, i) => {
+                        {room.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-secondary">{room.description}</p>}
+                        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={`Fasilitas ${room.name}`}>
+                          {(room.facilities || []).slice(0, 3).map((amenity, i) => {
                             const name = typeof amenity === 'string' ? amenity : amenity.name
                             return (
                               <li
                                 key={`${name}-${i}`}
-                                className="rounded-full bg-[#eae7e7] px-3 py-1.5 text-xs font-medium text-secondary"
+                                className="rounded-full bg-primary/5 px-2.5 py-1 text-xs font-medium text-secondary"
                               >
                                 {name}
                               </li>
                             )
                           })}
+                          {(room.facilities?.length ?? 0) > 3 && (
+                            <li className="px-1 py-1 text-xs font-medium text-secondary">dll.</li>
+                          )}
                         </ul>
-                        <Link
-                          href={
-                            location
-                              ? `/${location}/rooms/${room.id}`
-                              : `/${room.location || 'painan'}/rooms/${room.id}`
-                          }
-                          prefetch={false}
-                          aria-label={`Lihat detail kamar ${room.name}`}
-                          className="after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-orange mt-6 flex w-full items-center justify-center rounded-sm border border-primary px-5 py-3 text-sm font-bold tracking-wide text-primary transition hover:bg-primary hover:text-white"
-                        >
-                          Lihat Detail
-                        </Link>
+                        <div className="flex-1" />
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-primary/10 pt-3">
+                          {room.price && (
+                            <p className="text-base font-bold text-primary">
+                              {room.price} <span className="text-xs font-normal text-secondary">/ malam</span>
+                            </p>
+                          )}
+                          <Link
+                            href={
+                              location
+                                ? `/${location}/rooms/${room.id}`
+                                : `/${room.location || 'painan'}/rooms/${room.id}`
+                            }
+                            prefetch={false}
+                            aria-label={`Lihat detail kamar ${room.name}`}
+                            className="ml-auto inline-flex items-center gap-2 py-2 text-sm font-semibold text-primary transition-colors hover:text-[#003d20] hover:underline after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline-2 focus-visible:after:outline-orange"
+                          >
+                            Lihat Detail
+                            <ArrowRight className="size-4" aria-hidden="true" />
+                          </Link>
+                        </div>
                       </div>
                     </article>
                   ))}

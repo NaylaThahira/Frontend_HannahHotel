@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { PhotoViewer, PhotoButton, PhotoGrid } from '@/components/PhotoViewer'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Check, Wifi, Tv, Wind, Coffee, Droplets, Bed, Thermometer, Car, Utensils, CigaretteOff } from 'lucide-react'
+import { ArrowLeft, Check, Wifi, Tv, Wind, Coffee, Droplets, Bed, Thermometer, Car, Utensils, CigaretteOff } from 'lucide-react'
 import { SERVER_API_URL, resolveImageUrl } from '@/lib/api'
 import { getBranchBrandName, isValidBranch } from '@/lib/branches'
 import { getBranchWhatsApp } from '@/lib/home-actions'
@@ -193,6 +193,18 @@ export default async function RoomDetailPage({
           )}
           <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-primary/90 to-transparent" />
           {room.imageUrl && <PhotoButton index={0} title={room.name} className="absolute inset-0" />}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-linear-to-b from-black/60 to-transparent px-5 pt-5 pb-12 sm:px-8 md:px-16">
+            <div className="mx-auto max-w-6xl">
+              <Link
+                href={`/${activeBranch}/rooms`}
+                aria-label="Kembali ke daftar kamar"
+                className="group pointer-events-auto inline-flex items-center gap-2 py-2 text-sm font-semibold text-white transition-colors hover:text-peach hover:underline"
+              >
+                <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
+                Kembali
+              </Link>
+            </div>
+          </div>
           <div className="pointer-events-none absolute bottom-0 left-0 w-full p-8 md:p-16">
             <div className="mx-auto max-w-6xl">
               <nav aria-label="Breadcrumb" className="pointer-events-auto relative mb-4 flex items-center gap-2 text-sm font-semibold text-cream">

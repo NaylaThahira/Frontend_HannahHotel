@@ -78,19 +78,19 @@ export default async function FeaturedRooms({
               Katalog kamar untuk wilayah {branchLabel} akan segera tersedia.
             </div>
           ) : (
-            <div className="mt-12 grid gap-8 md:grid-cols-2">
+            <div className="mx-auto mt-10 grid max-w-4xl gap-5 sm:grid-cols-2 sm:gap-6">
               {featuredRooms.map((room, index) => (
                 <article
                   key={room.id}
-                  className="group relative flex flex-col overflow-hidden rounded-lg border border-[#e5e2e1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-primary/10 bg-white p-2 shadow-[0_4px_18px_rgba(0,40,20,0.05)] transition duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-[0_12px_30px_rgba(0,40,20,0.10)]"
                 >
-                  <div className="relative h-72 overflow-hidden bg-[#e5e2e1]">
+                  <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-primary/5">
                     {room.imageUrl ? (
                       <Image
                         src={resolveImageUrl(room.imageUrl)}
                         alt={room.name}
                         fill
-                        sizes="(max-width: 768px) 100vw, 50vw"
+                        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 440px"
                         loading={index < 2 ? 'eager' : 'lazy'}
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
@@ -100,31 +100,32 @@ export default async function FeaturedRooms({
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col p-6 sm:p-7">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-display text-2xl font-semibold text-primary sm:text-3xl">
-                        {room.name}
-                      </h3>
-                      {room.price && (
-                        <p className="text-sm font-bold text-primary">
-                          {room.price} <span className="text-xs font-medium text-secondary">/ malam</span>
-                        </p>
-                      )}
-                    </div>
+                  <div className="flex flex-1 flex-col px-4 pt-4 pb-3 sm:px-5 sm:pb-4">
+                    <h3 className="font-display text-xl leading-tight font-semibold text-primary sm:text-2xl">
+                      {room.name}
+                    </h3>
                     {room.note && (
                       <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-secondary/70">
                         {room.note}
                       </p>
                     )}
-                    <p className="mt-3 line-clamp-2 leading-7 text-secondary">{room.description}</p>
+                    {room.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-secondary">{room.description}</p>}
                     <div className="flex-1" />
-                    <Link
-                      href={`/${activeBranch}/rooms/${room.id}`}
-                      prefetch={false}
-                      className="after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-orange mt-6 flex w-full items-center justify-center rounded-sm border border-primary px-5 py-3 text-sm font-bold tracking-wide text-primary transition hover:bg-primary hover:text-white"
-                    >
-                      Lihat Detail Kamar
-                    </Link>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-primary/10 pt-3">
+                      {room.price && (
+                        <p className="text-base font-bold text-primary">
+                          {room.price} <span className="text-xs font-normal text-secondary">/ malam</span>
+                        </p>
+                      )}
+                      <Link
+                        href={`/${activeBranch}/rooms/${room.id}`}
+                        prefetch={false}
+                        className="ml-auto inline-flex items-center gap-2 py-2 text-sm font-semibold text-primary transition-colors hover:text-[#003d20] hover:underline after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline-2 focus-visible:after:outline-orange"
+                      >
+                        Lihat Detail
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}

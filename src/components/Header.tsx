@@ -74,15 +74,10 @@ export default function Header({ branchLogos }: { branchLogos?: BranchLogos }) {
 
   const switchBranch = (branch: string) => {
     if (branch !== 'padang' && branch !== 'painan') return
-    if (branch === activeBranch) return
-    // Keep the current section; individual room/package IDs belong to one branch.
-    const section = pathBranch ? pathname?.split('/')[2] : ''
-    const destination = section === 'packages' ? 'facilities' : section
-    const supportedSections = ['rooms', 'facilities', 'gallery', 'berita', 'contact', 'sejarah', 'visi-misi']
-    const suffix = destination && supportedSections.includes(destination) ? `/${destination}` : ''
     setMenuOpen(false)
     setOpenDropdown(null)
-    router.push(`/${branch}${suffix}`)
+    const destination = `/${branch}`
+    if (pathname !== destination) router.push(destination)
   }
 
   const isNavItemActive = (item: NavItem) => {
