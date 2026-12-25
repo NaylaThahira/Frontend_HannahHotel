@@ -43,6 +43,16 @@ const ADMIN_NO_STORE_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    const backend = (process.env.BACKEND_URL || apiOrigin).replace(/\/$/, '');
+    return [
+      { source: '/hotel-admin/api/auth/login', destination: `${backend}/api/auth/login` },
+      {
+        source: '/hotel-admin/:branch(padang|painan)/api/:path*',
+        destination: `${backend}/:branch/api/:path*`,
+      },
+    ];
+  },
   reactCompiler: process.env.NODE_ENV === "production",
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],

@@ -1,7 +1,6 @@
 "use client";
 
 import { adminFetch, adminBase, parseJsonSafe } from '@/lib/admin-api';
-import { API_URL } from '@/lib/api';
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
@@ -20,7 +19,7 @@ export default function AdminLoginPage() {
 
     try {
       const normalizedUsername = username.trim().toLowerCase();
-      const res = await adminFetch(`${API_URL}/api/auth/login`, {
+      const res = await adminFetch('/hotel-admin/api/auth/login', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: normalizedUsername, password }),

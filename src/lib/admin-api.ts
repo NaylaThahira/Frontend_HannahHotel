@@ -1,5 +1,3 @@
-import { API_URL } from './api';
-
 export async function adminFetch(input: RequestInfo | URL, init?: RequestInit) {
   const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
   const hasLocationInPath = /\/(padang|painan)\/api(\/|\?|$)/.test(urlStr);
@@ -45,7 +43,7 @@ export function adminLocation(pathname: string | null) {
 }
 
 export function adminApi(location: string) {
-  return location === 'padang' ? `${API_URL}/padang` : `${API_URL}/painan`;
+  return location === 'padang' ? '/hotel-admin/padang' : '/hotel-admin/painan';
 }
 
 export function adminBase(location: string) {
